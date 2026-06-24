@@ -1,0 +1,98 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Course{
+  id String @id @default(uuid())
+  userId String
+  title String @db.Text
+  slug String @unique @db.Text
+  description String? @db.Text
+  imageUrl String? @db.Text
+  price String?
+  ispublished Boolean @default(false)
+  level String? @db.Text
+
+  category String? @db.Text
+
+  chapters Chapter[]
+  purchases Purchase[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Chapter{
+  id String @id @default(uuid())
+  title String @db.Text
+  description String? @db.Text
+  videoUrl String? @db.Text
+  position Int
+  ispublished Boolean @default(false)
+  isFree Boolean @default(false)
+
+  courseId String
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  userProgress UserProgress[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([courseId])
+} 
+
+model UserProgress{
+  id String @id @default(uuid())
+  userId String
+  chapterId String
+
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  isCompleted Boolean @default(false)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, chapterId])
+  @@index([userId])
+}
+
+model Purchase{
+  id String @id @default(uuid())
+  userId String
+  courseId String
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  price Float
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, courseId])
+  @@index([userId])
+} 
+
+model StripeCustomer{
+  id String @id @default(uuid())
+  userId String
+  stripeCustomerId String 
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+}
+
+
