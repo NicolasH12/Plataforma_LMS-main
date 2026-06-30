@@ -1,23 +1,20 @@
+import { getOrCreateUser } from '@/lib/user';
 import prisma from '@/lib/prisma';
-import { currentUser } from '@clerk/nextjs/server';
+import { UserProgress } from '@/app/generated/prisma';
 
-export const getUserProgress = async () => {
+export const getUserProgress = async (): Promise<UserProgress[]> => {
   try {
-    const user = await currentUser();
-    if (!user?.id) {
-      throw new Error('Usuario no autenticado');
-    }
+    const dbUser = await getOrCreateUser();
 
     const progress = await prisma.userProgress.findMany({
       where: {
-        userId: user.id,
+        userId: dbUser.id,
       },
     });
 
     return progress;
   } catch (error) {
     console.log('[getUserProgress]', error);
-
     return [];
   }
 };

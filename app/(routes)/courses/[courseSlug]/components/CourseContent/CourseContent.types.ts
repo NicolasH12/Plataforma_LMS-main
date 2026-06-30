@@ -1,5 +1,5 @@
-import { Chapter } from '@/app/generated/prisma/client';
+import { Activity } from '@/app/generated/prisma/client';
 
 export type CourseContentProps = {
-  chapters: Chapter[];
+  activities: Activity[];
 };

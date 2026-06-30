@@ -3,19 +3,19 @@ import { ChaptersListProps } from './ChaptersList.type';
 import { Check, Lock } from 'lucide-react';
 
 export function ChaptersList(props: ChaptersListProps) {
-  const { chapters, courseSlug, currentChapter, userProgress } = props;
+  const { activities, courseSlug, currentChapter, userProgress } = props;
 
-  if (!chapters) {
+  if (!activities) {
     return null;
   }
   return (
     <div className="grid gap-4">
-      {chapters.map((chapter) => {
+      {activities.map((chapter) => {
         const isCurrent = chapter.id === currentChapter;
 
         const isCompleted = userProgress?.some(
           (progress) =>
-            progress.chapterId === chapter.id && progress.isCompleted,
+            progress.activityId === chapter.id && progress.isCompleted,
         );
         return (
           <Link

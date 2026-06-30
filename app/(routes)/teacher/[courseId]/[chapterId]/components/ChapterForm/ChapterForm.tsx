@@ -21,7 +21,7 @@ export function ChapterForm(props: ChapterFormProps) {
   const onPublish = async (state: boolean) => {
     try {
       await axios.patch(`/api/course/${courseId}/chapter/${chapter.id}`, {
-        ispublished: state,
+        isPublished: state,
       });
 
       toast(state ? 'Capitulo publicado' : 'Capitulo ocultado');
@@ -54,7 +54,7 @@ export function ChapterForm(props: ChapterFormProps) {
         <TitleBlock title="Configuración del capitulo" icon={Cog} />
 
         <div className="gap-2 flex items-center">
-          {chapter.ispublished ? (
+          {chapter.isPublished ? (
             <Button variant="outline" onClick={() => onPublish(false)}>
               Ocultar
             </Button>

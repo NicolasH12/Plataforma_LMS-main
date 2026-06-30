@@ -1,7 +1,7 @@
-import { Chapter, UserProgress } from '@/app/generated/prisma/client';
+import { Activity, UserProgress } from '@/app/generated/prisma/client';
 
 export type ChaptersListProps = {
-  chapters: Chapter[] | null;
+  activities: Activity[] | null;
   courseSlug: string;
   currentChapter: string;
   userProgress: UserProgress[];

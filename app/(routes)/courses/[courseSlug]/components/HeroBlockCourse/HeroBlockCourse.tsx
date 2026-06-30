@@ -4,7 +4,6 @@ import { HeroBlockCourseProps } from './HeroBlockCourse.types';
 import { useState } from 'react';
 import { IconBadge } from '@/components/Shared/IconBadge';
 import { Calendar, ChartNoAxesColumn, Timer } from 'lucide-react';
-import { formatPrice } from '@/lib/formatPrice';
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import axios from 'axios';
@@ -15,13 +14,12 @@ export function HeroBlockCourse(props: HeroBlockCourseProps) {
   const {
     title,
     id,
-    price,
     description,
     level,
     imageUrl,
     updatedAt,
     slug,
-    chapters,
+    activities,
   } = course;
 
   const router = useRouter();
@@ -30,23 +28,20 @@ export function HeroBlockCourse(props: HeroBlockCourseProps) {
 
   const enrollCourse = async () => {
     setIsloading(true);
-    if (price === 'Gratis') {
-      try {
-        await axios.post(`/api/course/${id}/enroll`);
-        toast('Inscripción exitosa');
-        router.push(`/courses/${slug}/${chapters[0].id}`);
-      } catch (error) {
-        toast.error('Error al subscribirse');
-        console.error(error);
-      } finally {
-        setIsloading(true);
-      }
-    } else {
+    try {
+      await axios.post(`/api/course/${id}/enroll`);
+      toast('Inscripción exitosa');
+      router.push(`/courses/${slug}/${activities[0].id}`);
+    } catch (error) {
+      toast.error('Error al subscribirse');
+      console.error(error);
+    } finally {
+      setIsloading(true);
     }
   };
 
   const redirectToCourse = () => {
-    router.push(`/courses/${slug}/${chapters[0].id}`);
+    router.push(`/courses/${slug}/${activities[0].id}`);
   };
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
@@ -61,8 +56,6 @@ export function HeroBlockCourse(props: HeroBlockCourseProps) {
           />
           <IconBadge icon={ChartNoAxesColumn} text={level || ''} />
         </div>
-
-        <h2 className="text-xl font-semibold my-4">{formatPrice(price)}</h2>
 
         {purcharseCourse ? (
           <Button

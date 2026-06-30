@@ -10,12 +10,12 @@ import { useRouter } from 'next/navigation';
 export function ProgressCourse(props: ProgressCourseProps) {
   const { userProgress, chapterCourseId, infoCourse } = props;
 
-  const { id, slug, chapters } = infoCourse;
+  const { id, slug, activities } = infoCourse;
 
-  const totalChapters = chapters.length;
-  const completedChapters = chapters.filter((chapter) =>
+  const totalChapters = activities.length;
+  const completedChapters = activities.filter((chapter) =>
     userProgress.some(
-      (progress) => progress.chapterId === chapter.id && progress.isCompleted,
+      (progress) => progress.activityId === chapter.id && progress.isCompleted,
     ),
   ).length;
 
@@ -30,7 +30,7 @@ export function ProgressCourse(props: ProgressCourseProps) {
 
   useEffect(() => {
     const progress = userProgress.find(
-      (progress) => progress.chapterId === chapterCourseId,
+      (progress) => progress.activityId === chapterCourseId,
     );
     if (progress) {
       setIsCompleted(progress.isCompleted);
@@ -43,12 +43,12 @@ export function ProgressCourse(props: ProgressCourseProps) {
         `/api/course/${id}/chapter/${chapterCourseId}/progress`,
         JSON.stringify({ isCompleted }),
       );
-      toast(isCompleted ? 'Capítulo completado' : 'Capítulo no completado');
+      toast(isCompleted ? 'Actividad completada' : 'Actividad no completada');
       if (isCompleted) {
-        const currentIndex = chapters.findIndex(
+        const currentIndex = activities.findIndex(
           (chapter) => chapter.id === chapterCourseId,
         );
-        const nextChapter = chapters[currentIndex + 1];
+        const nextChapter = activities[currentIndex + 1];
 
         if (nextChapter) {
           router.push(`/courses/${slug}/${nextChapter.id}`);
@@ -77,7 +77,7 @@ export function ProgressCourse(props: ProgressCourseProps) {
           onClick={() => handleViewChapter(!isCompleted)}
           variant={isCompleted ? 'outline' : 'default'}
         >
-          {isCompleted ? 'Marcar como no completado' : 'marcar como completado'}
+          {isCompleted ? 'Marcar como no completada' : 'Marcar como completada'}
         </Button>
       </div>
     </div>

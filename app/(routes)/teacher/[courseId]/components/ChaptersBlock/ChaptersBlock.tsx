@@ -120,7 +120,7 @@ export function ChaptersBlock(props: ChapterBlocksProps) {
                       </div>
 
                       <div className="flex gap-2 items-center px-2 py-1">
-                        {chapter.ispublished ? (
+                        {chapter.isPublished ? (
                           <p className="px-2 py-1 text-emerald-600">
                             Publicado
                           </p>

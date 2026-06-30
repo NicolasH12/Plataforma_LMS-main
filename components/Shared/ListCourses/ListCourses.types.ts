@@ -1,6 +1,6 @@
-import { Course, Chapter } from '@/app/generated/prisma/client';
+import { Course, Activity } from '@/app/generated/prisma/client';
 
 export type ListCoursesProps = {
   title: string;
-  courses: (Course & { chapters: Chapter[] })[] | null;
+  courses: (Course & { activities: Activity[] })[] | null;
 };

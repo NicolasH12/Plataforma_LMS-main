@@ -1,19 +1,19 @@
 import prisma from '@/lib/prisma';
-import { Chapter, Course } from '@/app/generated/prisma/client';
+import { Activity, Course } from '@/app/generated/prisma';
 
 export const getCourseBySlug = async (
   slug: string,
-): Promise<(Course & { chapters: Chapter[] }) | null> => {
+): Promise<(Course & { activities: Activity[] }) | null> => {
   try {
     const course = await prisma.course.findUnique({
       where: {
         slug: slug,
-        ispublished: true,
+        isPublished: true,
       },
       include: {
-        chapters: {
+        activities: {
           where: {
-            ispublished: true,
+            isPublished: true,
           },
           orderBy: {
             position: 'asc',

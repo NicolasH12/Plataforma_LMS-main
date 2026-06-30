@@ -2,6 +2,7 @@ import { currentUser } from '@clerk/nextjs/server';
 import Header from './components/Header/Header';
 import prisma from '@/lib/prisma';
 import { ListCourses } from './components/ListCourses';
+import { getOrCreateUser } from '@/lib/user';
 
 export default async function TeacherPage() {
   const user = await currentUser();
@@ -10,9 +11,11 @@ export default async function TeacherPage() {
     return <p>No haz iniciado sesión</p>;
   }
 
+  const dbUser = await getOrCreateUser();
+
   const Courses = await prisma.course.findMany({
     where: {
-      userId: user.id,
+      teacherId: dbUser.id,
     },
   });
   return (

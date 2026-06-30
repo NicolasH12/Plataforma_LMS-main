@@ -1,6 +1,6 @@
-import { Chapter } from '@/app/generated/prisma/client';
+import { Activity } from '@/app/generated/prisma/client';
 
 export type ChapterFormProps = {
-  chapter: Chapter | null;
+  chapter: Activity | null;
   courseId: string;
 };

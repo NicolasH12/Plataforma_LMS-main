@@ -1,6 +1,5 @@
 import prisma from '@/lib/prisma';
 import { auth } from '@clerk/nextjs/server';
-
 import { NextResponse } from 'next/server';
 
 export async function PATCH(
@@ -16,7 +15,7 @@ export async function PATCH(
       return new NextResponse('Unauthorized', { status: 401 });
     }
 
-    const course = await prisma.chapter.update({
+    const activity = await prisma.activity.update({
       where: {
         id: chapterId,
         courseId: courseId,
@@ -26,9 +25,9 @@ export async function PATCH(
       },
     });
 
-    return NextResponse.json(course);
+    return NextResponse.json(activity);
   } catch (error) {
-    console.log('[COURSE_CHAPTER_ERROR]', error);
+    console.log('[COURSE_ACTIVITY_ERROR]', error);
     return new NextResponse('Internal error', { status: 500 });
   }
 }
@@ -45,16 +44,16 @@ export async function DELETE(
       return new NextResponse('Unauthorized', { status: 401 });
     }
 
-    const chapter = await prisma.chapter.delete({
+    const activity = await prisma.activity.delete({
       where: {
         id: chapterId,
         courseId: courseId,
       },
     });
 
-    return NextResponse.json(chapter);
+    return NextResponse.json(activity);
   } catch (error) {
-    console.log('[COURSE_CHAPTER_DELETE]', error);
+    console.log('[COURSE_ACTIVITY_DELETE]', error);
     return new NextResponse('Internal error', { status: 500 });
   }
 }
