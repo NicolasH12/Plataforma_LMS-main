@@ -8,7 +8,7 @@ export default async function Home() {
     <div>
       <ExploreCourses />
 
-      <ListCourses title="Top cursos" courses={listCourses} />
+      <ListCourses title="Tus cursos" courses={listCourses} />
     </div>
   );
 }

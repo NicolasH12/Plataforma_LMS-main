@@ -4,53 +4,58 @@ import { NextResponse } from 'next/server';
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { courseId, userId } = body;
-    if (!courseId || !userId) {
-      return new NextResponse('Missing data', {
-        status: 400,
-      });
+    // clerkUserId is the Clerk ID passed from the client
+    const { courseId, userId: clerkUserId } = body;
+
+    if (!courseId || !clerkUserId) {
+      return new NextResponse('Missing data', { status: 400 });
     }
 
-    const purchase = await prisma.purchase.findFirst({
-      where: {
-        userId,
-        courseId,
-      },
+    // Resolve internal user
+    const dbUser = await prisma.user.findUnique({
+      where: { clerkId: clerkUserId },
     });
 
-    if (!purchase) {
+    if (!dbUser) {
       return NextResponse.json({ progress: 0 });
     }
 
-    const totalChapters = await prisma.chapter.count({
+    // Check enrollment
+    const enrollment = await prisma.enrollment.findFirst({
       where: {
+        userId: dbUser.id,
         courseId,
+        status: 'ACTIVO',
       },
     });
 
-    if (totalChapters === 0) {
+    if (!enrollment) {
       return NextResponse.json({ progress: 0 });
     }
 
-    const completedChapters = await prisma.userProgress.count({
+    const totalActivities = await prisma.activity.count({
+      where: { courseId, isPublished: true },
+    });
+
+    if (totalActivities === 0) {
+      return NextResponse.json({ progress: 0 });
+    }
+
+    const completedActivities = await prisma.userProgress.count({
       where: {
-        userId,
+        userId: dbUser.id,
         isCompleted: true,
-        chapter: {
-          courseId,
-        },
+        activity: { courseId },
       },
     });
 
     const progressPercentage = Math.round(
-      (completedChapters / totalChapters) * 100,
+      (completedActivities / totalActivities) * 100,
     );
 
     return NextResponse.json({ progress: progressPercentage });
   } catch (error) {
     console.error('[get-user-progress]', error);
-    return new NextResponse('Internal error', {
-      status: 500,
-    });
+    return new NextResponse('Internal error', { status: 500 });
   }
 }

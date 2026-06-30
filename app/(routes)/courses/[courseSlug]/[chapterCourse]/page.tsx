@@ -28,8 +28,8 @@ export default async function CharpterCoursePage({
 
   const isPurchasedCourse = await getIsPurchasedCourse(infoCourse.id, user.id);
 
-  const VideoUrl = infoCourse.chapters.find(
-    (chapter) => chapter.id === chapterCourse,
+  const VideoUrl = infoCourse.activities.find(
+    (activity) => activity.id === chapterCourse,
   )?.videoUrl;
 
   return (
@@ -43,7 +43,7 @@ export default async function CharpterCoursePage({
           videoUrl={VideoUrl}
         />
         <ChaptersCourse
-          chapters={infoCourse.chapters}
+          activities={infoCourse.activities}
           courseSlug={courseSlug}
           chapterCourse={chapterCourse}
           userProgress={userProgress}

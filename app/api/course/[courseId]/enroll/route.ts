@@ -1,5 +1,6 @@
 import prisma from '@/lib/prisma';
 import { auth } from '@clerk/nextjs/server';
+import { getOrCreateUserByClerkId } from '@/lib/user';
 import { NextResponse } from 'next/server';
 
 export async function POST(
@@ -14,31 +15,33 @@ export async function POST(
   }
 
   try {
-    const existingPurcharse = await prisma.purchase.findUnique({
+    // Ensure user exists in our database
+    const dbUser = await getOrCreateUserByClerkId(userId);
+
+    const existingEnrollment = await prisma.enrollment.findUnique({
       where: {
         userId_courseId: {
-          userId,
+          userId: dbUser.id,
           courseId,
         },
       },
     });
 
-    if (existingPurcharse) {
-      return new NextResponse('Alredy enrolled', { status: 400 });
+    if (existingEnrollment) {
+      return new NextResponse('Already enrolled', { status: 400 });
     }
 
-    await prisma.purchase.create({
+    await prisma.enrollment.create({
       data: {
-        userId,
+        userId: dbUser.id,
         courseId,
-        price: 0,
+        status: 'ACTIVO',
       },
     });
 
-    return new NextResponse('enrolled', { status: 200 });
+    return new NextResponse('Enrolled', { status: 200 });
   } catch (error) {
     console.error('[COURSE_ENROLL]', error);
-
     return new NextResponse('Internal Error', { status: 500 });
   }
 }

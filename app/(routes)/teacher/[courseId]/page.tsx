@@ -5,7 +5,7 @@ import {
   ChaptersBlock,
   CourseForm,
   CourseImage,
-  CoursePrice,
+  AddStudentsComponent,
 } from './components';
 
 export default async function CoursePage({
@@ -20,13 +20,21 @@ export default async function CoursePage({
     return <p>No tienes permiso para ver este curso.</p>;
   }
 
+  const dbUser = await prisma.user.findUnique({
+    where: { clerkId: userId },
+  });
+
+  if (!dbUser) {
+    return <p>Usuario no encontrado.</p>;
+  }
+
   const course = await prisma.course.findUnique({
     where: {
       id: courseId,
-      userId: userId,
+      teacherId: dbUser.id,
     },
     include: {
-      chapters: {
+      activities: {
         orderBy: {
           position: 'asc',
         },
@@ -40,15 +48,17 @@ export default async function CoursePage({
 
   return (
     <div className="m-6">
-      <HeaderCourse idCourse={course.id} isPublished={course.ispublished} />
+      <HeaderCourse idCourse={course.id} isPublished={course.isPublished} />
       <CourseForm course={course} />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+      <div className="grid grid-cols-1 gap-4 my-4">
         <CourseImage idCourse={course.id} imageCourse={course.imageUrl} />
-
-        <CoursePrice idCourse={course.id} priceCourse={course.price} />
       </div>
-      <ChaptersBlock idCourse={course.id} chapters={course.chapters} />
+      <ChaptersBlock idCourse={course.id} chapters={course.activities} />
+      
+      <div className="my-6">
+        <AddStudentsComponent courseId={course.id} />
+      </div>
     </div>
   );
 }

@@ -1,12 +1,12 @@
-import { GetHomeCourses } from '@/actions/GetHomeCourses';
+import { GetMyCourses } from '@/actions/GetMyCourses';
 import { ListCourses } from '@/components/Shared';
 import React from 'react';
 
 export default async function CoursePage() {
-  const listCourses = await GetHomeCourses();
+  const listCourses = await GetMyCourses();
   return (
     <div>
-      <ListCourses title="Todos los cursos" courses={listCourses} />
+      <ListCourses title="Mis cursos creados" courses={listCourses} />
     </div>
   );
 }

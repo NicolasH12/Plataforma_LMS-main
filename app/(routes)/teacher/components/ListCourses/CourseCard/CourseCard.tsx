@@ -1,4 +1,3 @@
-import { title } from 'node:process';
 import { CourseCardProps } from './CourseCard.type';
 import Image from 'next/image';
 import { ChartNoAxesColumn, DollarSign } from 'lucide-react';
@@ -6,8 +5,7 @@ import { Actions } from './Actions';
 
 export function CourseCard(props: CourseCardProps) {
   const { course } = props;
-  const { id, title, price, level, imageUrl, description, ispublished } =
-    course;
+  const { id, title, level, imageUrl, description, isPublished } = course;
   return (
     <div className="relative">
       <div className="flex flex-col items-center justify-between gap-4 lg:flex-row">
@@ -22,7 +20,7 @@ export function CourseCard(props: CourseCardProps) {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-medium">{title}</h2>
-              {ispublished ? (
+              {isPublished ? (
                 <span className="inline-block bg-emerald-300 text-emerald-600 text-xs font-medium px-2 py-1 rounded-md mt-1">
                   Publicado
                 </span>
@@ -40,12 +38,6 @@ export function CourseCard(props: CourseCardProps) {
             )}
 
             <div className="flex flex-col md:flex-row gap-4 items-center">
-              <div className=" flex gap-1 items-center text-sm mt-2">
-                <DollarSign className="w-4 h-4 text-gray-400" />
-                <span className="text-gray-400">precio</span>
-                <span className="font-semibold">{price || 0}</span>
-              </div>
-
               <div className="flex gap-1 items-center text-sm mt-2">
                 <ChartNoAxesColumn className="w-4 h-4 text-gray-400" />
                 <span className="text-gray-400">nivel</span>

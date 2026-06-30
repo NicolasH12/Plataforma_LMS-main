@@ -15,7 +15,7 @@ export default function HeaderCourse(props: HeaderCourseProps) {
   const onPublish = async (state: boolean) => {
     setIsLoading(true);
     try {
-      await axios.patch(`/api/course/${idCourse}`, { ispublished: state });
+      await axios.patch(`/api/course/${idCourse}`, { isPublished: state });
       toast(state ? 'Curso publicado' : 'Curso despublicado');
       router.refresh();
     } catch (error) {

@@ -20,10 +20,9 @@ export function ListCourses(props: ListCoursesProps) {
                   imageUrl,
                   title,
                   level,
-                  price,
                   slug,
                   category,
-                  chapters,
+                  activities,
                 }) => (
                   <Link
                     key={id}
@@ -50,7 +49,7 @@ export function ListCourses(props: ListCoursesProps) {
                       <div className="flex items-center gap-2 justify-between mt-2">
                         <IconBadge
                           icon={Book}
-                          text={`${chapters.length} Capitulos`}
+                          text={`${activities.length} Actividades`}
                         />
                         <IconBadge
                           icon={ChartNoAxesColumn}
@@ -60,8 +59,7 @@ export function ListCourses(props: ListCoursesProps) {
 
                       <ProgressCourse
                         courseId={id}
-                        totalChapters={chapters.length}
-                        price={price}
+                        totalActivities={activities.length}
                       />
                     </div>
                   </Link>

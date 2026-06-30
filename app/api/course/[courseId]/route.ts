@@ -14,10 +14,20 @@ export async function PATCH(
     if (!userId) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
+
+    // Find the teacher record for this clerk user
+    const dbUser = await prisma.user.findUnique({
+      where: { clerkId: userId },
+    });
+
+    if (!dbUser) {
+      return new NextResponse('User not found', { status: 404 });
+    }
+
     const course = await prisma.course.update({
       where: {
         id: courseId,
-        userId: userId,
+        teacherId: dbUser.id,
       },
       data: {
         ...values,
@@ -40,11 +50,21 @@ export async function DELETE(
     if (!userId) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
+
     const { courseId } = await params;
+
+    const dbUser = await prisma.user.findUnique({
+      where: { clerkId: userId },
+    });
+
+    if (!dbUser) {
+      return new NextResponse('User not found', { status: 404 });
+    }
+
     const course = await prisma.course.delete({
       where: {
         id: courseId,
-        userId: userId,
+        teacherId: dbUser.id,
       },
     });
     return NextResponse.json(course);

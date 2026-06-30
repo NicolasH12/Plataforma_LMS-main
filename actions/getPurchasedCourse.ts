@@ -1,17 +1,21 @@
 import prisma from '@/lib/prisma';
 
+/**
+ * Returns true if the user (identified by their Clerk ID) is actively enrolled in the course.
+ */
 export const getIsPurchasedCourse = async (
   courseId: string,
-  userId: string,
+  clerkUserId: string,
 ): Promise<boolean> => {
   try {
-    const purchase = await prisma.purchase.findFirst({
+    const enrollment = await prisma.enrollment.findFirst({
       where: {
         courseId,
-        userId,
+        user: { clerkId: clerkUserId },
+        status: 'ACTIVO',
       },
     });
-    return !!purchase;
+    return !!enrollment;
   } catch (error) {
     console.log('[getIsPurchasedCourse]', error);
     return false;

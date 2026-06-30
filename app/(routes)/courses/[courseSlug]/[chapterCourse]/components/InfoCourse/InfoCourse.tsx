@@ -19,7 +19,7 @@ export default function InfoCourse(props: InfoCourseProps) {
         <div className="absolute inset-0 flex flex-col items-center justify-center backdrop-blur-md gap-y-2 h-full z-30 rounded-md text-secondary">
           <Lock className="h-8 w-8" />
           <p className="text-sm">
-            Capitulo bloquead. Paga el curso para desbloquearlo
+            Actividad bloqueada. Inscríbete al curso para desbloquearla
           </p>
         </div>
       )}

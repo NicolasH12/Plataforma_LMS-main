@@ -1,21 +1,21 @@
 import prisma from '@/lib/prisma';
-import { Chapter, Course } from '@/app/generated/prisma/client';
+import { Activity, Course } from '@/app/generated/prisma';
 
 export const GetHomeCourses = async (): Promise<
-  (Course & { chapters: Chapter[] })[] | null
+  (Course & { activities: Activity[] })[] | null
 > => {
   try {
     const courses = await prisma.course.findMany({
       where: {
-        ispublished: true,
+        isPublished: true,
       },
       orderBy: {
         createdAt: 'desc',
       },
       include: {
-        chapters: {
+        activities: {
           where: {
-            ispublished: true,
+            isPublished: true,
           },
         },
       },

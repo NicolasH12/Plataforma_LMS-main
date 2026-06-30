@@ -1,6 +1,6 @@
-import { Chapter, Course } from '@/app/generated/prisma/client';
+import { Activity, Course } from '@/app/generated/prisma/client';
 
 export type HeroBlockCourseProps = {
-  course: Course & { chapters: Chapter[] };
+  course: Course & { activities: Activity[] };
   purcharseCourse: boolean;
 };

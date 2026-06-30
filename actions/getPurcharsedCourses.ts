@@ -1,35 +1,36 @@
 import prisma from '@/lib/prisma';
 import { currentUser } from '@clerk/nextjs/server';
-import { Chapter, Course } from '@/app/generated/prisma/client';
+import { Activity, Course } from '@/app/generated/prisma';
 
 export const GetPurchasedCourses = async (): Promise<
-  (Course & { chapters: Chapter[] })[] | null
+  (Course & { activities: Activity[] })[] | null
 > => {
-  const user = await currentUser();
+  const clerkUser = await currentUser();
 
-  if (!user?.id) {
+  if (!clerkUser?.id) {
     throw new Error('User not authenticated');
   }
 
   try {
-    const purchasedCourses = await prisma.course.findMany({
+    const enrolledCourses = await prisma.course.findMany({
       where: {
-        purchases: {
+        enrollments: {
           some: {
-            userId: user.id,
+            user: { clerkId: clerkUser.id },
+            status: 'ACTIVO',
           },
         },
-        ispublished: true,
+        isPublished: true,
       },
       include: {
-        chapters: {
+        activities: {
           where: {
-            ispublished: true,
+            isPublished: true,
           },
         },
       },
     });
-    return purchasedCourses;
+    return enrolledCourses;
   } catch (error) {
     console.log('[GET_PURCHASED_COURSES]', error);
     return [];

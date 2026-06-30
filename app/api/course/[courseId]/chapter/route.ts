@@ -1,7 +1,7 @@
 import prisma from '@/lib/prisma';
 import { auth } from '@clerk/nextjs/server';
-
 import { NextResponse } from 'next/server';
+import { ActivityType } from '@/app/generated/prisma';
 
 export async function POST(
   req: Request,
@@ -10,17 +10,24 @@ export async function POST(
   try {
     const { userId } = await auth();
     const { courseId } = await params;
-
     const { title } = await req.json();
 
     if (!userId) {
       return new NextResponse('Unauthorized', { status: 401 });
     }
 
+    const dbUser = await prisma.user.findUnique({
+      where: { clerkId: userId },
+    });
+
+    if (!dbUser) {
+      return new NextResponse('User not found', { status: 404 });
+    }
+
     const course = await prisma.course.findUnique({
       where: {
         id: courseId,
-        userId: userId,
+        teacherId: dbUser.id,
       },
     });
 
@@ -28,24 +35,22 @@ export async function POST(
       return new NextResponse('Course not found', { status: 404 });
     }
 
-    const chapterCount = await prisma.chapter.count({
-      where: {
-        courseId: courseId,
-      },
+    const activityCount = await prisma.activity.count({
+      where: { courseId },
     });
 
-    const chapter = await prisma.chapter.create({
+    const activity = await prisma.activity.create({
       data: {
         title,
         courseId,
-        position: chapterCount + 1,
+        type: ActivityType.VIDEO,
+        position: activityCount + 1,
       },
     });
 
-    return NextResponse.json(chapter);
+    return NextResponse.json(activity);
   } catch (error) {
-    console.log('[COURSE_CHAPTER]', error);
-
-    return new NextResponse('Internal Errro', { status: 500 });
+    console.log('[COURSE_ACTIVITY]', error);
+    return new NextResponse('Internal Error', { status: 500 });
   }
 }

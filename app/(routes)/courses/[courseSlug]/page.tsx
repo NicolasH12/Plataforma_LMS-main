@@ -16,7 +16,7 @@ export default async function CoursePage({
   if (!infoCourse) {
     redirect('/');
   }
-  const { title, userId, id } = infoCourse;
+  const { title, teacherId, id } = infoCourse;
 
   const user = await currentUser();
 
@@ -32,7 +32,7 @@ export default async function CoursePage({
         <HeroBlockCourse course={infoCourse} purcharseCourse={purchaseCourse} />
       </div>
       <div className="my-4 mx-6 border rounded-lg bg-white  p-6">
-        <CourseContent chapters={infoCourse.chapters} />
+        <CourseContent activities={infoCourse.activities} />
       </div>
     </div>
   );

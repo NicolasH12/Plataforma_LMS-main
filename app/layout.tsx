@@ -8,7 +8,7 @@ import { Toaster } from "@/components/ui/sonner"
 
 
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
-import { AppSidebar } from "./(routes)/(root)/components";
+import { AppSidebarWrapper } from "./(routes)/(root)/components";
 import { Footer, Navbar } from "@/components/Shared";
 
 
@@ -33,7 +33,7 @@ export default function RootLayout({
       >
       <body>
         <SidebarProvider>
-      <AppSidebar />
+      <AppSidebarWrapper />
           <div className="w-full bg-white flex flex-col min-h-screen">
             <Navbar />
             <main className="flex-1">

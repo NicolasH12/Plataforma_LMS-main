@@ -1,5 +1,6 @@
 import prisma from '@/lib/prisma';
 import { auth } from '@clerk/nextjs/server';
+import { getOrCreateUserByClerkId } from '@/lib/user';
 import { ChapterForm } from './components';
 
 export default async function ChapterPage({
@@ -8,13 +9,18 @@ export default async function ChapterPage({
   params: Promise<{ courseId: string; chapterId: string }>;
 }) {
   const { courseId, chapterId } = await params;
-  const { userId } = await auth();
+  const { userId: clerkId } = await auth();
 
-  if (!userId) {
+  if (!clerkId) {
     return <p>No tienes permiso para ver este capitulo</p>;
   }
 
-  const chapter = await prisma.chapter.findUnique({
+  const dbUser = await getOrCreateUserByClerkId(clerkId as string);
+  if (!dbUser) {
+    return <p>No tienes permiso para ver este capitulo</p>;
+  }
+
+  const chapter = await prisma.activity.findUnique({
     where: {
       id: chapterId,
       courseId: courseId,

@@ -30,7 +30,6 @@ export function ChapterTitleForm(props: ChapterTitleFormProps) {
     defaultValues: {
       title: chapter.title || '',
       description: chapter.description || ' ',
-      isFree: chapter.isFree || false,
     },
   });
 
@@ -39,7 +38,6 @@ export function ChapterTitleForm(props: ChapterTitleFormProps) {
       await axios.patch(`/api/course/${courseId}/chapter/${chapter.id}`, {
         title: data.title,
         description: data.description,
-        isFree: data.isFree,
       });
       toast('Capitulo modificado');
       routes.refresh();
@@ -86,29 +84,6 @@ export function ChapterTitleForm(props: ChapterTitleFormProps) {
           )}
         />
 
-        <Controller
-          name="isFree"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id={field.name}
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                />
-                <FieldLabel htmlFor={field.name}>
-                  Este capitulo es gratuito
-                </FieldLabel>
-              </div>
-              <FieldDescription>
-                Los usuarios podrán ver este capitulo sin necesidad de comprar
-                el curso.
-              </FieldDescription>
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
 
         <div />
 
