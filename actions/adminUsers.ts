@@ -3,7 +3,6 @@
 import { revalidatePath } from 'next/cache';
 import prisma from '@/lib/prisma';
 import { Role } from '@/app/generated/prisma';
-import { toast } from 'sonner';
 
 export async function updateUserAdmin(formData: FormData) {
   const userId = String(formData.get('userId') ?? '').trim();
@@ -22,18 +21,14 @@ export async function updateUserAdmin(formData: FormData) {
       ? roleValue
       : Role.ESTUDIANTE;
 
-  try {
-    await prisma.user.update({
-      where: { id: userId },
-      data: {
-        name: name || 'Sin nombre',
-        role: role as Role,
-        isActive,
-      },
-    });
-    toast.success('Usuario actualizado correctamente');
-    revalidatePath('/admin');
-  } catch (error) {
-    console.error('Error al actualizar usuario:', error);
-  }
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      name: name || 'Sin nombre',
+      role: role as Role,
+      isActive,
+    },
+  });
+
+  revalidatePath('/admin');
 }

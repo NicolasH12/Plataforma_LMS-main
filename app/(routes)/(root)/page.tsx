@@ -1,9 +1,18 @@
-import { GetHomeCourses } from '@/actions/GetHomeCourses';
+import { currentUser } from '@clerk/nextjs/server';
+import { redirect } from 'next/navigation';
 import { ExploreCourses } from './components';
 import { ListCourses } from '@/components/Shared';
+import { GetPurchasedCourses } from '@/actions/getPurcharsedCourses';
 
 export default async function Home() {
-  const listCourses = await GetHomeCourses();
+  const user = await currentUser();
+
+  if (!user) {
+    redirect('/sign-in');
+  }
+
+  const listCourses = await GetPurchasedCourses();
+
   return (
     <div>
       <ExploreCourses />
