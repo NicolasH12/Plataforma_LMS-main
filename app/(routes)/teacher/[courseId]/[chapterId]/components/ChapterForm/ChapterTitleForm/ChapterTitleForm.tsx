@@ -39,7 +39,7 @@ export function ChapterTitleForm(props: ChapterTitleFormProps) {
         title: data.title,
         description: data.description,
       });
-      toast('Capitulo modificado');
+      toast('Trabajo modificado');
       routes.refresh();
     } catch (error) {
       console.log(error);
@@ -57,11 +57,11 @@ export function ChapterTitleForm(props: ChapterTitleFormProps) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Nombre del capitulo</FieldLabel>
+              <FieldLabel htmlFor={field.name}>Nombre del trabajo</FieldLabel>
               <Input
                 {...field}
                 id={field.name}
-                placeholder="Ej: Introduccion a la programación"
+                placeholder="Ej: Tarea/Trabajo creacion de un proyecto"
                 aria-invalid={fieldState.invalid}
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -75,7 +75,7 @@ export function ChapterTitleForm(props: ChapterTitleFormProps) {
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor={field.name}>
-                Descripción del capitulo
+                Descripción del trabajo
               </FieldLabel>
               <EditorDescription {...field} />
 

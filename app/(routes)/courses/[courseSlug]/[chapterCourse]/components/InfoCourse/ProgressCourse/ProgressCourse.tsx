@@ -33,6 +33,7 @@ export function ProgressCourse(props: ProgressCourseProps) {
       (progress) => progress.activityId === chapterCourseId,
     );
     if (progress) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsCompleted(progress.isCompleted);
     }
   }, [chapterCourseId, userProgress]);
