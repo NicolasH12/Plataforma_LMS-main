@@ -158,14 +158,16 @@ model Activity {
   position    Int
   isPublished Boolean      @default(false)
 
-  // Contenido específico según tipo
-  videoUrl    String?      @db.Text           // para tipo VIDEO
-  resourceUrl String?      @db.Text           // para tipo RECURSO
-  maxScore    Float?                           // puntuación máxima
-  dueDate     DateTime?                        // fecha límite (TAREA / EXAMEN)
-  timeLimit   Int?                             // minutos (QUIZ / EXAMEN)
+  // Solo indica si además del contenido existe una entrega
+  hasTask Boolean @default(false)
 
-  // Relaciones
+  // Contenido específico según tipo
+  videoUrl    String?   @db.Text
+  resourceUrl String?   @db.Text
+  maxScore    Float?
+  dueDate     DateTime?
+  timeLimit   Int?
+
   progress    UserProgress[]
   submissions Submission[]
   quizItems   QuizItem[]

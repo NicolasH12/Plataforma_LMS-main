@@ -37,7 +37,7 @@ export function FormChapterName(props: FormChapterNameProps) {
       await axios.post(`/api/course/${idCourse}/chapter`, {
         title: data.title,
       });
-      toast('Capitulo creado 🎉');
+      toast('Trabajo creado 🎉');
       setShowInputChapter(false);
       router.refresh();
     } catch (error) {
@@ -56,11 +56,11 @@ export function FormChapterName(props: FormChapterNameProps) {
               <Input
                 {...field}
                 id={field.name}
-                placeholder="Ej: Introduccion a la programación"
+                placeholder="Ej: Tarea/Trabajo creacion de un proyecto"
                 aria-invalid={fieldState.invalid}
               />
               <FieldDescription>
-                Este sera el nombre que tendra el capitulo.
+                Este sera el nombre que tendra el trabajo.
               </FieldDescription>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>

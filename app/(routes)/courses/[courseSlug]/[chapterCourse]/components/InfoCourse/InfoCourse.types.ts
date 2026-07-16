@@ -8,4 +8,5 @@ export type InfoCourseProps = {
   userProgress: UserProgress[];
   purchasedCourse: boolean;
   videoUrl: string | null | undefined;
+  userId: string;
 };

@@ -41,6 +41,7 @@ export default async function CharpterCoursePage({
           userProgress={userProgress}
           purchasedCourse={isPurchasedCourse}
           videoUrl={VideoUrl}
+          userId={user.id}
         />
         <ChaptersCourse
           activities={infoCourse.activities}

@@ -8,7 +8,7 @@ import axios from 'axios';
 import { toast } from 'sonner';
 import { ChapterTitleForm } from './ChapterTitleForm';
 import { ChapterVideoForm } from './ChapterVideoForm';
-
+import { ChapterJobForm } from './ChapterJobForm';
 export function ChapterForm(props: ChapterFormProps) {
   const { chapter, courseId } = props;
 
@@ -24,7 +24,7 @@ export function ChapterForm(props: ChapterFormProps) {
         isPublished: state,
       });
 
-      toast(state ? 'Capitulo publicado' : 'Capitulo ocultado');
+      toast(state ? 'Trabajo publicado' : 'Trabajo ocultado');
       router.refresh();
     } catch (error) {
       console.log(error);
@@ -35,7 +35,7 @@ export function ChapterForm(props: ChapterFormProps) {
   const onRemoveChapter = async () => {
     axios.delete(`/api/course/${courseId}/chapter/${chapter.id}`);
     router.push(`/teacher/${courseId}`);
-    toast('El capitulo se ha eliminado');
+    toast('El trabajo se ha eliminado');
   };
 
   return (
@@ -51,7 +51,7 @@ export function ChapterForm(props: ChapterFormProps) {
         </Button>
       </div>
       <div className=" p-6 mt-6 py-6 bg-white rounded-md flex justify-between items-center">
-        <TitleBlock title="Configuración del capitulo" icon={Cog} />
+        <TitleBlock title="Configuración del trabajo" icon={Cog} />
 
         <div className="gap-2 flex items-center">
           {chapter.isPublished ? (
@@ -72,6 +72,10 @@ export function ChapterForm(props: ChapterFormProps) {
         courseId={courseId}
         chapterId={chapter.id}
         videoUrl={chapter.videoUrl}
+      />
+      <ChapterJobForm
+        courseId={courseId}
+        activity={chapter}
       />
     </div>
   );

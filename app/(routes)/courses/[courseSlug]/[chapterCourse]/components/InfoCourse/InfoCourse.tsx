@@ -3,31 +3,30 @@ import { InfoCourseProps } from './InfoCourse.types';
 import { VideoCourse } from './VideoCourse';
 import { ProgressCourse } from './ProgressCourse';
 
-export default function InfoCourse(props: InfoCourseProps) {
-  const {
-    infocourse,
-    chapterCourseId,
-    userProgress,
-    purchasedCourse,
-    videoUrl,
-  } = props;
 
-  const { title, category, description } = infocourse;
+export default function InfoCourse(props: InfoCourseProps) {
+  const { infocourse, chapterCourseId, userProgress, purchasedCourse, videoUrl, userId } = props;
+  const { title, category, description, activities } = infocourse;
+
+  const currentActivity = activities.find((a) => a.id === chapterCourseId);
+  const isVideoType = currentActivity?.type === 'VIDEO' || currentActivity?.type === 'RECURSO';
+  const isInteractiveType = ['FORO', 'QUIZ', 'TAREA', 'EXAMEN', 'ENCUESTA']
+    .includes(currentActivity?.type ?? '');
+
   return (
     <div className="w-full relative">
       {!purchasedCourse && (
         <div className="absolute inset-0 flex flex-col items-center justify-center backdrop-blur-md gap-y-2 h-full z-30 rounded-md text-secondary">
           <Lock className="h-8 w-8" />
-          <p className="text-sm">
-            Actividad bloqueada. Inscríbete al curso para desbloquearla
-          </p>
+          <p className="text-sm">Actividad bloqueada. Inscríbete al curso para desbloquearla</p>
         </div>
       )}
 
-      {videoUrl ? (
-        <VideoCourse videoUrl={videoUrl} />
-      ) : (
-        <div className="w-full h-64 bg-gray-200 rounded-md flex items-center justify-center"></div>
+      {isVideoType && videoUrl && <VideoCourse videoUrl={videoUrl} />}
+      {isVideoType && !videoUrl && (
+        <div className="w-full h-64 bg-gray-200 rounded-md flex items-center justify-center">
+          <span className="text-sm text-gray-400">Sin video disponible</span>
+        </div>
       )}
 
       <ProgressCourse
@@ -43,6 +42,8 @@ export default function InfoCourse(props: InfoCourseProps) {
         </div>
         <p className="text-gray-600 text-sm">{description}</p>
       </div>
+
+    
     </div>
   );
 }
