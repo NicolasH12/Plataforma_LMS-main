@@ -1,14 +1,27 @@
-import { SuscriptorsChart } from './components';
+import { currentUser } from '@clerk/nextjs/server';
+import { ListCoursesAnalytics } from './components';
+import { getOrCreateUser } from '@/lib/user';
+import prisma from '@/lib/prisma';
 
-export default function AnalyticsPage() {
+export default async function AnalyticsPage() {
+  const user = await currentUser();
+
+  if (!user) {
+    return <p>No haz iniciado sesión</p>;
+  }
+
+  const dbUser = await getOrCreateUser();
+
+  const Courses = await prisma.course.findMany({
+    where: {
+      teacherId: dbUser.id,
+    },
+  });
   return (
     <div className="p-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <SuscriptorsChart />
-
-        <p>Total revenue</p>
+      <div>
+        <ListCoursesAnalytics courses={Courses} />
       </div>
-      <p>Tabla con todos los datos</p>
     </div>
   );
 }
