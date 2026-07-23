@@ -33,6 +33,13 @@ export default async function CourseAnalyticsPage({
     return <p>Este curso no existe.</p>;
   }
 
+  const activityCount = await prisma.activity.count({
+    where: {
+      courseId: course.id,
+      isPublished: true,
+    },
+  });
+
   const enrollments = await prisma.enrollment.findMany({
     where: {
       courseId: course.id,
@@ -53,6 +60,12 @@ export default async function CourseAnalyticsPage({
     name: e.user.name,
     chartData: [] as Array<{ date: string; accesses: number }>,
     studyTimeData: [] as Array<{ week: string; totalTimeSecond: number }>,
+    metrics: {
+      totalTimeSecond: 0,
+      sessionCount: 0,
+      activityCount,
+      submissionsCount: 0,
+    },
   }));
 
   for (const student of students) {
@@ -66,6 +79,7 @@ export default async function CourseAnalyticsPage({
       },
       select: {
         accessedAt: true,
+        sessionId: true,
       },
     });
 
@@ -79,6 +93,10 @@ export default async function CourseAnalyticsPage({
       date,
       accesses,
     }));
+
+    student.metrics.sessionCount = new Set(
+      logs.map((log) => log.sessionId ?? log.accessedAt.toISOString()),
+    ).size;
 
     const activityStats = await prisma.userActivityStat.findMany({
       where: {
@@ -95,10 +113,26 @@ export default async function CourseAnalyticsPage({
       },
     });
 
+    student.metrics.totalTimeSecond = activityStats.reduce(
+      (sum, stat) => sum + stat.totalTimeSecond,
+      0,
+    );
+
     student.studyTimeData = activityStats.map((stat) => ({
-      week: `${new Date(stat.periodStart).toLocaleDateString('es-ES')} - ${new Date(stat.periodEnd).toLocaleDateString('es-ES')}`,
+      week: `${new Date(stat.periodStart).toLocaleDateString('es-ES')} - ${new Date(
+        stat.periodEnd,
+      ).toLocaleDateString('es-ES')}`,
       totalTimeSecond: stat.totalTimeSecond,
     }));
+
+    student.metrics.submissionsCount = await prisma.submission.count({
+      where: {
+        userId: student.id,
+        activity: {
+          courseId: course.id,
+        },
+      },
+    });
   }
 
   return (
