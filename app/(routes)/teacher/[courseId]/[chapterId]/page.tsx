@@ -26,6 +26,8 @@ export default async function ChapterPage({
       courseId: courseId,
     },
   });
+  console.log("========== ACTIVITY ==========");
+  console.log(chapter);
 
   if (!chapter) {
     return <p>Este capitulo no existe</p>;

@@ -62,23 +62,23 @@ enum GradeType {
 // ============================================================
 
 model User {
-  id        String   @id @default(uuid())
-  clerkId   String   @unique             // ID externo (Clerk / Auth0 / etc.)
-  email     String   @unique
+  id        String  @id @default(uuid())
+  clerkId   String  @unique // ID externo (Clerk / Auth0 / etc.)
+  email     String  @unique
   name      String
   avatarUrl String?
-  role      Role     @default(ESTUDIANTE)
-  isActive  Boolean  @default(true)
+  role      Role    @default(ESTUDIANTE)
+  isActive  Boolean @default(true)
 
   // Relaciones
-  taughtCourses    Course[]           @relation("CourseTeacher")
-  enrollments      Enrollment[]
-  submissions      Submission[]
-  forumPosts       ForumPost[]
-  forumReplies     ForumReply[]
-  accessLogs       AccessLog[]
-  activityStats    UserActivityStat[]
-  grades           Grade[]
+  taughtCourses Course[]           @relation("CourseTeacher")
+  enrollments   Enrollment[]
+  submissions   Submission[]
+  forumPosts    ForumPost[]
+  forumReplies  ForumReply[]
+  accessLogs    AccessLog[]
+  activityStats UserActivityStat[]
+  grades        Grade[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -89,22 +89,22 @@ model User {
 // ============================================================
 
 model Course {
-  id          String   @id @default(uuid())
-  teacherId   String                           // FK → User
-  teacher     User     @relation("CourseTeacher", fields: [teacherId], references: [id])
+  id        String @id @default(uuid())
+  teacherId String // FK → User
+  teacher   User   @relation("CourseTeacher", fields: [teacherId], references: [id])
 
-  title       String   @db.Text
-  slug        String   @unique @db.Text
-  description String?  @db.Text
-  imageUrl    String?  @db.Text
-  isPublished Boolean  @default(false)
-  level       String?  @db.Text              // principiante / intermedio / avanzado
-  category    String?  @db.Text
+  title       String  @db.Text
+  slug        String  @unique @db.Text
+  description String? @db.Text
+  imageUrl    String? @db.Text
+  isPublished Boolean @default(false)
+  level       String? @db.Text // principiante / intermedio / avanzado
+  category    String? @db.Text
 
   // Estructura del curso
-  sections    Section[]
-  activities  Activity[]
-  forums      Forum[]
+  sections   Section[]
+  activities Activity[]
+  forums     Forum[]
 
   // Gestión académica
   enrollments  Enrollment[]
@@ -119,21 +119,21 @@ model Course {
 // ============================================================
 
 model Section {
-  id          String  @id @default(uuid())
-  courseId    String
-  course      Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  id       String @id @default(uuid())
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   title       String  @db.Text
   description String? @db.Text
   position    Int
   isPublished Boolean @default(false)
-  isVisible   Boolean @default(true)         // control de visibilidad por fechas / condiciones
+  isVisible   Boolean @default(true) // control de visibilidad por fechas / condiciones
 
   // Restricción de disponibilidad (opcional, JSON libre)
   availableFrom DateTime?
   availableTo   DateTime?
 
-  activities  Activity[]
+  activities Activity[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -146,11 +146,11 @@ model Section {
 // ============================================================
 
 model Activity {
-  id          String       @id @default(uuid())
-  courseId    String
-  course      Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  sectionId   String?
-  section     Section?     @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  id        String   @id @default(uuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  sectionId String?
+  section   Section? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
 
   title       String       @db.Text
   description String?      @db.Text
@@ -159,22 +159,26 @@ model Activity {
   isPublished Boolean      @default(false)
 
   // Solo indica si además del contenido existe una entrega
-  hasTask Boolean @default(false)
-
+  hasTask          Boolean   @default(false)
+  taskInstructions String?   @db.Text
   // Contenido específico según tipo
-  videoUrl    String?   @db.Text
-  resourceUrl String?   @db.Text
-  maxScore    Float?
-  dueDate     DateTime?
-  timeLimit   Int?
+  videoUrl         String?   @db.Text
+  resourceUrl      String?   @db.Text
+  maxScore         Float?
+  dueDate          DateTime?
+  timeLimit        Int?
 
   progress    UserProgress[]
   submissions Submission[]
+  grades      Grade[]
   quizItems   QuizItem[]
   accessLogs  AccessLog[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  allowLateSubmission Boolean  @default(false)
+  maxAttempts         Int      @default(1)
+  visibleSubmission   Boolean  @default(true)
 
   @@index([courseId])
   @@index([sectionId])
@@ -185,14 +189,14 @@ model Activity {
 // ============================================================
 
 model UserProgress {
-  id          String   @id @default(uuid())
-  userId      String
-  activityId  String
-  activity    Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  id         String   @id @default(uuid())
+  userId     String
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
 
-  isCompleted  Boolean  @default(false)
+  isCompleted  Boolean   @default(false)
   completedAt  DateTime?
-  timeSpentSec Int      @default(0)            // segundos dedicados a esta actividad
+  timeSpentSec Int       @default(0) // segundos dedicados a esta actividad
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -206,17 +210,17 @@ model UserProgress {
 // ============================================================
 
 model Enrollment {
-  id        String           @id @default(uuid())
-  userId    String
-  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  courseId  String
-  course    Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  id       String @id @default(uuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
-  status    EnrollmentStatus @default(ACTIVO)
-  enrolledAt DateTime        @default(now())
+  status      EnrollmentStatus @default(ACTIVO)
+  enrolledAt  DateTime         @default(now())
   completedAt DateTime?
 
-  grades    Grade[]
+  grades Grade[]
 
   @@unique([userId, courseId])
   @@index([userId])
@@ -228,33 +232,47 @@ model Enrollment {
 // ============================================================
 
 model GradeWeight {
-  id        String    @id @default(uuid())
-  courseId  String
-  course    Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  id       String @id @default(uuid())
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   gradeType GradeType
-  weight    Float                             // porcentaje: 0.30 = 30%
-  label     String?                           // ej: "Primer corte"
+  weight    Float // porcentaje: 0.30 = 30%
+  label     String? // ej: "Primer corte"
 
   @@unique([courseId, gradeType])
 }
 
 model Grade {
-  id           String     @id @default(uuid())
-  enrollmentId String
-  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
-  userId       String
-  user         User       @relation(fields: [userId], references: [id])
+  id String @id @default(uuid())
 
-  gradeType    GradeType
-  score        Float                          // calificación obtenida
-  maxScore     Float      @default(5.0)       // escala (ej: 5.0 o 100)
-  feedback     String?    @db.Text
-  gradedAt     DateTime   @default(now())
-  gradedBy     String?                        // userId del profesor que calificó
+  enrollmentId String
+
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+
+  userId String
+
+  user User @relation(fields: [userId], references: [id])
+
+  activityId String?
+
+  activity Activity? @relation(fields: [activityId], references: [id])
+
+  gradeType GradeType
+
+  score Float
+
+  maxScore Float @default(100)
+
+  feedback String? @db.Text
+
+  gradedAt DateTime @default(now())
+
+  gradedBy String?
 
   @@unique([enrollmentId, gradeType])
   @@index([userId])
+  @@index([activityId])
 }
 
 // ============================================================
@@ -262,15 +280,15 @@ model Grade {
 // ============================================================
 
 model QuizItem {
-  id           String   @id @default(uuid())
-  activityId   String
-  activity     Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  id         String   @id @default(uuid())
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
 
-  question     String   @db.Text
-  options      Json?                          // arreglo de opciones para selección múltiple
+  question      String  @db.Text
+  options       Json? // arreglo de opciones para selección múltiple
   correctAnswer String? @db.Text
-  points       Float    @default(1.0)
-  position     Int
+  points        Float   @default(1.0)
+  position      Int
 
   @@index([activityId])
 }
@@ -280,24 +298,49 @@ model QuizItem {
 // ============================================================
 
 model Submission {
-  id           String           @id @default(uuid())
-  userId       String
-  user         User             @relation(fields: [userId], references: [id])
-  activityId   String
-  activity     Activity         @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  id String @id @default(uuid())
 
-  status       SubmissionStatus @default(PENDIENTE)
-  content      String?          @db.Text      // texto de respuesta
-  fileUrl      String?          @db.Text      // archivo adjunto
-  score        Float?
-  feedback     String?          @db.Text
-  submittedAt  DateTime         @default(now())
-  gradedAt     DateTime?
-  gradedBy     String?
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  status SubmissionStatus @default(PENDIENTE)
+
+  // Texto opcional que escriba el estudiante
+  content String? @db.Text
+
+  // Archivo entregado
+  fileUrl String? @db.Text
+
+  // Nombre del archivo
+  fileName String?
+
+  // Peso del archivo
+  fileSize Int?
+
+  // Tipo MIME
+  fileType String?
+
+  score Float?
+
+  feedback String? @db.Text
+
+  submittedAt DateTime @default(now())
+
+  gradedAt DateTime?
+
+  gradedBy String?
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
 
   @@unique([userId, activityId])
   @@index([userId])
   @@index([activityId])
+  @@index([status])
 }
 
 // ============================================================
@@ -305,15 +348,15 @@ model Submission {
 // ============================================================
 
 model Forum {
-  id          String      @id @default(uuid())
-  courseId    String
-  course      Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  id       String @id @default(uuid())
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
-  title       String      @db.Text
-  description String?     @db.Text
-  isPublished Boolean     @default(false)
+  title       String  @db.Text
+  description String? @db.Text
+  isPublished Boolean @default(false)
 
-  posts       ForumPost[]
+  posts ForumPost[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -322,15 +365,15 @@ model Forum {
 }
 
 model ForumPost {
-  id        String       @id @default(uuid())
-  forumId   String
-  forum     Forum        @relation(fields: [forumId], references: [id], onDelete: Cascade)
-  authorId  String
-  author    User         @relation(fields: [authorId], references: [id])
+  id       String @id @default(uuid())
+  forumId  String
+  forum    Forum  @relation(fields: [forumId], references: [id], onDelete: Cascade)
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id])
 
-  title     String       @db.Text
-  content   String       @db.Text
-  replies   ForumReply[]
+  title   String       @db.Text
+  content String       @db.Text
+  replies ForumReply[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -339,13 +382,13 @@ model ForumPost {
 }
 
 model ForumReply {
-  id        String    @id @default(uuid())
-  postId    String
-  post      ForumPost @relation(fields: [postId], references: [id], onDelete: Cascade)
-  authorId  String
-  author    User      @relation(fields: [authorId], references: [id])
+  id       String    @id @default(uuid())
+  postId   String
+  post     ForumPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId String
+  author   User      @relation(fields: [authorId], references: [id])
 
-  content   String    @db.Text
+  content String @db.Text
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -358,21 +401,21 @@ model ForumReply {
 // ============================================================
 
 model AccessLog {
-  id         String    @id @default(uuid())
-  userId     String
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   // qué accedió
   activityId String?
   activity   Activity? @relation(fields: [activityId], references: [id], onDelete: SetNull)
-  courseId   String?                          // acceso al curso en general
+  courseId   String? // acceso al curso en general
 
-  accessedAt DateTime  @default(now())
-  sessionId  String?                          // para agrupar sesiones
+  accessedAt DateTime @default(now())
+  sessionId  String? // para agrupar sesiones
 
   @@index([userId])
   @@index([accessedAt])
-  @@index([userId, accessedAt])              // consultas de "últimos 30 días"
+  @@index([userId, accessedAt]) // consultas de "últimos 30 días"
 }
 
 // ============================================================
@@ -381,23 +424,23 @@ model AccessLog {
 // ============================================================
 
 model UserActivityStat {
-  id              String   @id @default(uuid())
-  userId          String
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  courseId        String?                     // null = estadística global del usuario
+  id       String  @id @default(uuid())
+  userId   String
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId String? // null = estadística global del usuario
 
   // Ventana de tiempo (se agrega por semana o por mes)
-  periodStart     DateTime
-  periodEnd       DateTime
+  periodStart DateTime
+  periodEnd   DateTime
 
   // Métricas
-  totalTimeSecond Int      @default(0)        // tiempo total en segundos
-  sessionCount    Int      @default(0)        // número de sesiones
-  activityCount   Int      @default(0)        // actividades visitadas
-  completedCount  Int      @default(0)        // actividades completadas
-  forumPosts      Int      @default(0)        // publicaciones en foros
-  submissionsCount Int     @default(0)        // entregas realizadas
-  lastAccessAt    DateTime?
+  totalTimeSecond  Int       @default(0) // tiempo total en segundos
+  sessionCount     Int       @default(0) // número de sesiones
+  activityCount    Int       @default(0) // actividades visitadas
+  completedCount   Int       @default(0) // actividades completadas
+  forumPosts       Int       @default(0) // publicaciones en foros
+  submissionsCount Int       @default(0) // entregas realizadas
+  lastAccessAt     DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

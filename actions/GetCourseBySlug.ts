@@ -21,6 +21,9 @@ export const getCourseBySlug = async (
         },
       },
     });
+    console.log("==============");
+  console.log(course);
+  console.log("==============");
 
     return course;
   } catch (error) {

@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 
 export function HeroBlockCourse(props: HeroBlockCourseProps) {
   const { course, purcharseCourse } = props;
+
   const {
     title,
     id,
@@ -24,56 +25,101 @@ export function HeroBlockCourse(props: HeroBlockCourseProps) {
 
   const router = useRouter();
 
-  const [isLoading, setIsloading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Obtiene el primer capítulo publicado
+  const firstActivity = activities.length > 0 ? activities[0] : null;
 
   const enrollCourse = async () => {
-    setIsloading(true);
+    setIsLoading(true);
+
     try {
       await axios.post(`/api/course/${id}/enroll`);
-      toast('Inscripción exitosa');
-      router.push(`/courses/${slug}/${activities[0].id}`);
+
+      toast.success('Inscripción exitosa');
+
+      if (!firstActivity) {
+        toast.info(
+          'El profesor aún no ha publicado ningún capítulo.'
+        );
+        return;
+      }
+
+      router.push(`/courses/${slug}/${firstActivity.id}`);
     } catch (error) {
-      toast.error('Error al subscribirse');
       console.error(error);
+      toast.error('Error al inscribirse');
     } finally {
-      setIsloading(true);
+      setIsLoading(false);
     }
   };
 
   const redirectToCourse = () => {
-    router.push(`/courses/${slug}/${activities[0].id}`);
+    if (!firstActivity) {
+      toast.info(
+        'Este curso todavía no tiene capítulos publicados.'
+      );
+      return;
+    }
+
+    router.push(`/courses/${slug}/${firstActivity.id}`);
   };
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
       <div>
-        <h2 className="text-3xl font-semibold">{title}</h2>
-        <p className="text-balance mt-2">{description}</p>
+
+        <h2 className="text-3xl font-semibold">
+          {title}
+        </h2>
+
+        <p className="text-balance mt-2">
+          {description}
+        </p>
+
         <div className="flex flex-col gap-3 mt-5 text-gray-600">
-          <IconBadge icon={Timer} text="7h" />
+          <IconBadge
+            icon={Timer}
+            text="7h"
+          />
+
           <IconBadge
             icon={Calendar}
-            text={`ultima actualizacion: ${new Date(updatedAt).toLocaleDateString('es-Es')}`}
+            text={`Última actualización: ${new Date(
+              updatedAt
+            ).toLocaleDateString('es-ES')}`}
           />
-          <IconBadge icon={ChartNoAxesColumn} text={level || ''} />
+
+          <IconBadge
+            icon={ChartNoAxesColumn}
+            text={level || ''}
+          />
         </div>
+
+        {activities.length === 0 && (
+          <p className="mt-4 text-sm text-amber-600 font-medium">
+            Este curso todavía no tiene capítulos publicados.
+          </p>
+        )}
 
         {purcharseCourse ? (
           <Button
             onClick={redirectToCourse}
-            className="hover:bg-violet-400 text-white font-semibold"
-            disabled={isLoading}
+            className="mt-6 hover:bg-violet-400 text-white font-semibold"
+            disabled={isLoading || !firstActivity}
           >
             Ver curso
           </Button>
         ) : (
           <Button
             onClick={enrollCourse}
-            className="hover:bg-violet-400 text-white font-semibold"
+            className="mt-6 hover:bg-violet-400 text-white font-semibold"
             disabled={isLoading}
           >
             Inscribirse ahora
           </Button>
         )}
+
       </div>
 
       <Image
