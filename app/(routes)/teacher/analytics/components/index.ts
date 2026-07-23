@@ -1,1 +1,1 @@
-export * from './SuscriptorsChart';
+export * from './ListCoursesAnalytics';
