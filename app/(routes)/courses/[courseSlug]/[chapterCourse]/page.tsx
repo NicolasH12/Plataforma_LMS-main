@@ -28,10 +28,10 @@ export default async function CharpterCoursePage({
 
   const isPurchasedCourse = await getIsPurchasedCourse(infoCourse.id, user.id);
 
-  const VideoUrl = infoCourse.activities.find(
-    (activity) => activity.id === chapterCourse,
-  )?.videoUrl;
-
+  const currentActivity = infoCourse.activities.find(
+  (activity) => activity.id === chapterCourse,
+);
+const VideoUrl = currentActivity?.videoUrl;
   return (
     <div className="p-6">
       <div className="grid grid-cols-1 md:grid-cols-[65%_1fr] gap-4">
@@ -41,6 +41,7 @@ export default async function CharpterCoursePage({
           userProgress={userProgress}
           purchasedCourse={isPurchasedCourse}
           videoUrl={VideoUrl}
+          activity={currentActivity}
           userId={user.id}
         />
         <ChaptersCourse

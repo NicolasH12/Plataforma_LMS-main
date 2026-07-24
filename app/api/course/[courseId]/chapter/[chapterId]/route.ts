@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { Prisma } from "@/app/generated/prisma";
 
 export async function PATCH(
   req: Request,
@@ -26,37 +27,43 @@ export async function PATCH(
     console.log("Activity:", chapterId);
     console.log("Body:", values);
 
-    // Verificar que exista la actividad
     const activityExists = await prisma.activity.findUnique({
       where: {
         id: chapterId,
-        courseId: courseId,
       },
     });
 
     if (!activityExists) {
-      console.log("No existe la actividad");
-
       return new NextResponse("Activity not found", {
         status: 404,
       });
     }
 
     const activity = await prisma.activity.update({
-      where: {
-        id: chapterId,
-        courseId: courseId,
-      },
-      data: {
-        hasTask: values.hasTask,
-        dueDate: values.dueDate
-          ? new Date(values.dueDate)
-          : null,
-        maxScore: values.maxScore,
-      },
-    });
+  where: {
+    id: chapterId,
+  },
+  data: {
+    ...values,
 
-    console.log("Actividad actualizada correctamente");
+    dueDate:
+      values.dueDate !== undefined
+        ? values.dueDate
+          ? new Date(values.dueDate)
+          : null
+        : undefined,
+
+    maxScore:
+      values.maxScore !== undefined
+        ? Number(values.maxScore)
+        : undefined,
+  },
+});
+
+console.log("Actividad actualizada:");
+console.log(activity);
+
+    console.log("Actividad actualizada:");
     console.log(activity);
 
     return NextResponse.json(activity);
@@ -80,7 +87,7 @@ export async function DELETE(
 ) {
   try {
     const { userId } = await auth();
-    const { courseId, chapterId } = await params;
+    const { chapterId } = await params;
 
     if (!userId) {
       return new NextResponse("Unauthorized", {
@@ -91,13 +98,11 @@ export async function DELETE(
     const activity = await prisma.activity.delete({
       where: {
         id: chapterId,
-        courseId: courseId,
       },
     });
 
     return NextResponse.json(activity);
   } catch (error) {
-    console.error("[COURSE_ACTIVITY_DELETE]");
     console.error(error);
 
     return new NextResponse("Internal Error", {
