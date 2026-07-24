@@ -1,70 +1,67 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import axios from "axios";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { useState } from 'react';
+import axios from 'axios';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
 
-import { ChapterJobFormProps } from "./ChapterJobForm.types";
+import { ChapterJobFormProps } from './ChapterJobForm.types';
 
-export function ChapterJobForm({
-  activity,
-  courseId,
-}: ChapterJobFormProps) {
+export function ChapterJobForm({ activity, courseId }: ChapterJobFormProps) {
   const router = useRouter();
 
   const [hasTask, setHasTask] = useState(false);
 
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [dueDate, setDueDate] = useState("");
-  const [maxScore, setMaxScore] = useState("");
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [dueDate, setDueDate] = useState('');
+  const [maxScore, setMaxScore] = useState('');
 
   const [errors, setErrors] = useState({
-    title: "",
-    description: "",
-    dueDate: "",
-    maxScore: "",
+    title: '',
+    description: '',
+    dueDate: '',
+    maxScore: '',
   });
 
   const validate = () => {
     const newErrors = {
-      title: "",
-      description: "",
-      dueDate: "",
-      maxScore: "",
+      title: '',
+      description: '',
+      dueDate: '',
+      maxScore: '',
     };
 
     let isValid = true;
 
     // Validar título
     if (!title.trim()) {
-      newErrors.title = "El título es obligatorio";
+      newErrors.title = 'El título es obligatorio';
       isValid = false;
     } else if (title.trim().length < 5) {
-      newErrors.title = "Debe tener al menos 5 caracteres";
+      newErrors.title = 'Debe tener al menos 5 caracteres';
       isValid = false;
     }
 
     // Validar descripción
     if (!description.trim()) {
-      newErrors.description = "La descripción es obligatoria";
+      newErrors.description = 'La descripción es obligatoria';
       isValid = false;
     } else if (description.trim().length < 20) {
       newErrors.description =
-        "La descripción debe tener al menos 20 caracteres";
+        'La descripción debe tener al menos 20 caracteres';
       isValid = false;
     }
 
     // Validar fecha
     if (!dueDate) {
-      newErrors.dueDate = "Seleccione una fecha";
+      newErrors.dueDate = 'Seleccione una fecha';
       isValid = false;
     } else {
       const today = new Date();
@@ -73,8 +70,7 @@ export function ChapterJobForm({
       const selected = new Date(dueDate);
 
       if (selected <= today) {
-        newErrors.dueDate =
-          "La fecha debe ser posterior al día de hoy";
+        newErrors.dueDate = 'La fecha debe ser posterior al día de hoy';
         isValid = false;
       }
     }
@@ -83,11 +79,10 @@ export function ChapterJobForm({
     const score = Number(maxScore);
 
     if (!maxScore) {
-      newErrors.maxScore = "Ingrese un puntaje";
+      newErrors.maxScore = 'Ingrese un puntaje';
       isValid = false;
     } else if (score < 1 || score > 100) {
-      newErrors.maxScore =
-        "El puntaje debe estar entre 1 y 100";
+      newErrors.maxScore = 'El puntaje debe estar entre 1 y 100';
       isValid = false;
     }
 
@@ -98,41 +93,40 @@ export function ChapterJobForm({
 
   const onSave = async () => {
     if (!validate()) return;
-console.log("Guardando actividad...");
-console.log({
-  hasTask,
-  dueDate,
-  maxScore,
-});
+    console.log('Guardando actividad...');
+    console.log({
+      title,
+      description,
+      hasTask,
+      dueDate,
+      maxScore,
+    });
     try {
-      await axios.patch(
-  `/api/course/${courseId}/chapter/${activity.id}`,
-  {
-    hasTask,
-    dueDate,
-    maxScore: Number(maxScore),
-  }
-);
+      await axios.patch(`/api/course/${courseId}/chapter/${activity.id}`, {
+        title,
+        description,
+        hasTask,
+        dueDate,
+        maxScore: Number(maxScore),
+      });
 
-      toast.success("Actividad guardada");
+      toast.success('Actividad guardada');
       router.refresh();
     } catch (error: unknown) {
       console.log(error);
 
       if (axios.isAxiosError(error) && error.response) {
-        console.log("STATUS:", error.response.status);
-        console.log("DATA:", error.response.data);
+        console.log('STATUS:', error.response.status);
+        console.log('DATA:', error.response.data);
       }
 
-      toast.error("No se pudo guardar la actividad");
+      toast.error('No se pudo guardar la actividad');
     }
   };
 
   return (
     <div className="bg-white rounded-md p-6 mt-6">
-      <h2 className="text-lg font-semibold">
-        Configuración de la actividad
-      </h2>
+      <h2 className="text-lg font-semibold">Configuración de la actividad</h2>
 
       <div className="flex items-center gap-3 mt-4">
         <Checkbox
@@ -140,14 +134,11 @@ console.log({
           onCheckedChange={(value) => setHasTask(!!value)}
         />
 
-        <Label>
-          Agregar una actividad a este capítulo
-        </Label>
+        <Label>Agregar una actividad a este capítulo</Label>
       </div>
 
       {hasTask && (
         <div className="mt-6 space-y-6">
-
           <div>
             <Label>Título de la actividad</Label>
 
@@ -158,9 +149,7 @@ console.log({
             />
 
             {errors.title && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.title}
-              </p>
+              <p className="text-red-500 text-sm mt-1">{errors.title}</p>
             )}
           </div>
 
@@ -174,9 +163,7 @@ console.log({
             />
 
             {errors.description && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.description}
-              </p>
+              <p className="text-red-500 text-sm mt-1">{errors.description}</p>
             )}
           </div>
 
@@ -190,9 +177,7 @@ console.log({
             />
 
             {errors.dueDate && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.dueDate}
-              </p>
+              <p className="text-red-500 text-sm mt-1">{errors.dueDate}</p>
             )}
           </div>
 
@@ -207,15 +192,11 @@ console.log({
             />
 
             {errors.maxScore && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.maxScore}
-              </p>
+              <p className="text-red-500 text-sm mt-1">{errors.maxScore}</p>
             )}
           </div>
 
-          <Button onClick={onSave}>
-            Guardar actividad
-          </Button>
+          <Button onClick={onSave}>Guardar actividad</Button>
         </div>
       )}
     </div>

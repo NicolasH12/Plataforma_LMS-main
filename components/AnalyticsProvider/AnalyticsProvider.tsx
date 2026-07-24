@@ -1,6 +1,13 @@
 'use client';
 
-import { ReactNode, useCallback, useEffect, useRef } from 'react';
+import {
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  createContext,
+} from 'react';
 import { usePathname } from 'next/navigation';
 
 type AnalyticsProviderProps = {
@@ -13,12 +20,42 @@ type AccessLogEvent = {
   activityId?: string;
   pathname: string;
   sessionId: string;
-  eventType: 'heartbeat' | 'pause' | 'resume' | 'final';
+  eventType:
+    | 'access'
+    | 'heartbeat'
+    | 'pause'
+    | 'resume'
+    | 'final'
+    | 'activityCompleted'
+    | 'forumPost'
+    | 'submission';
   timestamp: string;
+  activityCount?: number;
 };
 
+export type AnalyticsContextType = {
+  trackActivityCompleted: (activityId: string) => void;
+  trackForumPost: () => void;
+  trackSubmission: () => void;
+};
+
+const AnalyticsContext = createContext<AnalyticsContextType | undefined>(
+  undefined,
+);
+
+export function useAnalytics() {
+  const context = useContext(AnalyticsContext);
+  if (!context) {
+    return {
+      trackActivityCompleted: () => {},
+      trackForumPost: () => {},
+      trackSubmission: () => {},
+    };
+  }
+  return context;
+}
+
 const HEARTBEAT_INTERVAL_MS = 30000;
-const startedCourseSessions = new Set<string>();
 
 function createSessionId() {
   if (
@@ -86,8 +123,9 @@ export function AnalyticsProvider({
   const timerRef = useRef<number | undefined>(undefined);
   const queuedEventsRef = useRef<AccessLogEvent[]>([]);
   const hasFlushedRef = useRef(false);
-  const trackingStartedRef = useRef(false);
   const isPausedRef = useRef(false);
+  const lastTrackedPathRef = useRef<string | null>(null);
+  const visitedActivitiesRef = useRef<Set<string>>(new Set());
 
   const pathnameRef = useRef(pathname ?? '');
   const activityIdRef = useRef(
@@ -102,15 +140,20 @@ export function AnalyticsProvider({
   }, [pathname, courseSlug]);
 
   const enqueueEvent = useCallback(
-    (eventType: AccessLogEvent['eventType']) => {
-      queuedEventsRef.current.push({
+    (eventType: AccessLogEvent['eventType'], activityId?: string) => {
+      const event: AccessLogEvent = {
         courseSlug,
-        activityId: activityIdRef.current,
+        activityId: activityId ?? activityIdRef.current,
         pathname: pathnameRef.current,
         sessionId: sessionIdRef.current,
         eventType,
         timestamp: new Date().toISOString(),
-      });
+      };
+      queuedEventsRef.current.push(event);
+
+      if (eventType === 'access' && activityIdRef.current) {
+        visitedActivitiesRef.current.add(activityIdRef.current);
+      }
     },
     [courseSlug],
   );
@@ -121,8 +164,31 @@ export function AnalyticsProvider({
     }
 
     const eventsToSend = queuedEventsRef.current.splice(0);
-    sendAccessLog(eventsToSend, useBeacon);
+    const enrichedEvents = eventsToSend.map((event) => ({
+      ...event,
+      activityCount: visitedActivitiesRef.current.size,
+    }));
+
+    sendAccessLog(enrichedEvents as any, useBeacon);
   }, []);
+
+  const analyticsValue: AnalyticsContextType = {
+    trackActivityCompleted: useCallback(
+      (activityId: string) => {
+        enqueueEvent('activityCompleted', activityId);
+        flushEvents();
+      },
+      [enqueueEvent, flushEvents],
+    ),
+    trackForumPost: useCallback(() => {
+      enqueueEvent('forumPost');
+      flushEvents();
+    }, [enqueueEvent, flushEvents]),
+    trackSubmission: useCallback(() => {
+      enqueueEvent('submission');
+      flushEvents();
+    }, [enqueueEvent, flushEvents]),
+  };
 
   useEffect(() => {
     if (!courseSlug) {
@@ -150,16 +216,6 @@ export function AnalyticsProvider({
         sendHeartbeat,
         HEARTBEAT_INTERVAL_MS,
       );
-    };
-
-    const scheduleFirstHeartbeat = () => {
-      if (startedCourseSessions.has(courseSlug)) {
-        return;
-      }
-
-      startedCourseSessions.add(courseSlug);
-      enqueueEvent('heartbeat');
-      flushEvents();
     };
 
     const handleVisibilityChange = () => {
@@ -190,10 +246,7 @@ export function AnalyticsProvider({
       hasFlushedRef.current = true;
       enqueueEvent('final');
       flushEvents(true);
-      startedCourseSessions.delete(courseSlug);
     };
-
-    scheduleFirstHeartbeat();
 
     if (document.visibilityState !== 'hidden') {
       startHeartbeat();
@@ -213,5 +266,24 @@ export function AnalyticsProvider({
     };
   }, [courseSlug, enqueueEvent, flushEvents]);
 
-  return <>{children}</>;
+  useEffect(() => {
+    if (!courseSlug) {
+      return;
+    }
+
+    const currentPath = pathnameRef.current;
+    if (lastTrackedPathRef.current === currentPath) {
+      return;
+    }
+
+    lastTrackedPathRef.current = currentPath;
+    enqueueEvent('access');
+    flushEvents();
+  }, [courseSlug, pathname, enqueueEvent, flushEvents]);
+
+  return (
+    <AnalyticsContext.Provider value={analyticsValue}>
+      {children}
+    </AnalyticsContext.Provider>
+  );
 }
