@@ -15,7 +15,7 @@ export function ExploreCourses() {
             <p className="text-balance max-w-2xl">
               Este Sistema de Gestión del Aprendizaje (LMS) es un proyecto del
               Semillero de Investigación de la Universidad de Cundinamarca
-              <span className="text-green-900 font-semibold"> InfoSoft</span>.
+              <span className="text-green-700 font-semibold"> InfoSoft</span>.
               Proporciona un entorno virtual para gestionar cursos y
               actividades, e incorpora analítica de aprendizaje y predicción del
               rendimiento académico para fortalecer el proceso educativo.

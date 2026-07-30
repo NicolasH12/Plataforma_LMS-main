@@ -12,7 +12,7 @@ export function CourseContent(props: CourseContentProps) {
             key={activity.id}
             className="flex items-start space-x-4 border p-2 rounded-lg hover:bg-green-100 transition-all"
           >
-            <div className="shrink-0 bg-green-900 text-white font-semibold rounded-full w-8 h-8 flex items-center justify-center">
+            <div className="shrink-0 bg-green-700 text-white font-semibold rounded-full w-8 h-8 flex items-center justify-center">
               {index + 1}
             </div>
 

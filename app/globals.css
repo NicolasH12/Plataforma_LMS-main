@@ -48,8 +48,8 @@
 }
 
 :root {
-  /* ── Green-900 based palette — Light Mode (white background) ── */
-  /* Green 900 ≈ oklch(0.297 0.113 144.7) — #14532d              */
+  /* ── Green-700 based palette — Light Mode (white background) ── */
+  /* Green 700 ≈ oklch(0.297 0.113 144.7) — #14532d              */
 
   --background: oklch(1 0 0); /* pure white                  */
   --foreground: oklch(0.18 0.06 150); /* deep forest green text      */
@@ -60,13 +60,13 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.18 0.06 150);
 
-  --primary: oklch(0.297 0.113 144.7); /* green-900 — main brand      */
+  --primary: oklch(0.527 0.154 150.069); /* green-700 — main brand      */
   --primary-foreground: oklch(0.97 0.02 145); /* near-white for on-primary   */
 
   --secondary: oklch(0.93 0.04 145); /* green-100 light             */
   --secondary-foreground: oklch(
     0.297 0.113 144.7
-  ); /* green-900 on secondary      */
+  ); /* green-700 on secondary      */
 
   --muted: oklch(0.95 0.025 145); /* very light green-gray       */
   --muted-foreground: oklch(0.42 0.07 148); /* green-600 muted text        */
@@ -85,14 +85,14 @@
   --chart-2: oklch(0.42 0.12 148); /* green-600                   */
   --chart-3: oklch(0.64 0.17 155); /* emerald-400                 */
   --chart-4: oklch(0.72 0.19 160); /* teal-400                    */
-  --chart-5: oklch(0.297 0.113 144.7); /* green-900                   */
+  --chart-5: oklch(0.297 0.113 144.7); /* green-700                   */
 
   --radius: 0.625rem;
 
   /* sidebar */
   --sidebar: oklch(0.96 0.03 145); /* pale green sidebar          */
   --sidebar-foreground: oklch(0.18 0.06 150);
-  --sidebar-primary: oklch(0.297 0.113 144.7); /* green-900                   */
+  --sidebar-primary: oklch(0.297 0.113 144.7); /* green-700                   */
   --sidebar-primary-foreground: oklch(0.97 0.02 145);
   --sidebar-accent: oklch(0.88 0.05 148); /* green-200 hover             */
   --sidebar-accent-foreground: oklch(0.22 0.09 148);
@@ -101,7 +101,7 @@
 }
 
 .dark {
-  /* ── Green-900 based palette — Dark Mode (deep forest background) ── */
+  /* ── Green-700 based palette — Dark Mode (deep forest background) ── */
 
   --background: oklch(0.165 0.055 148); /* very dark forest green      */
   --foreground: oklch(0.94 0.025 145); /* pale green-white text       */
