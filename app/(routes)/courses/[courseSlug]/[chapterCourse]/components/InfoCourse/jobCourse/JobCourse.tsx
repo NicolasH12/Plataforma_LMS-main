@@ -36,8 +36,8 @@ export function JobCourse({ activity }: JobCourseProps) {
   return (
     <div className="mt-6 bg-white rounded-lg border shadow-sm">
       {/* Encabezado */}
-      <div className="border-b p-5 flex items-center gap-3">
-        <ClipboardList className="h-6 w-6 text-violet-600" />
+      <div className="border-b p-5 flex items-center gap-3 bg-green-50">
+        <ClipboardList className="h-6 w-6 text-green-700" />
 
         <div>
           <h2 className="font-semibold text-lg">{activity.title}</h2>
@@ -54,7 +54,7 @@ export function JobCourse({ activity }: JobCourseProps) {
       {/* Información */}
       <div className="p-5 space-y-4">
         <div className="flex items-center gap-3">
-          <Calendar className="h-5 w-5 text-violet-600" />
+          <Calendar className="h-5 w-5 text-green-700" />
 
           <div>
             <p className="text-sm text-gray-500">Fecha límite</p>
@@ -68,17 +68,17 @@ export function JobCourse({ activity }: JobCourseProps) {
         </div>
 
         <div className="flex items-center gap-3">
-          <Award className="h-5 w-5 text-yellow-500" />
+          <Award className="h-5 w-5 text-green-700" />
 
           <div>
-            <p className="text-sm text-gray-500">Puntaje máximo</p>
+            <p className="text-sm text-gray-500">nota máxima</p>
 
-            <p className="font-medium">{activity.maxScore ?? 0} puntos</p>
+            <p className="font-medium">{activity.maxScore ?? 0}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <Clock className="h-5 w-5 text-blue-500" />
+          <Clock className="h-5 w-5 text-green-700" />
 
           <div>
             <p className="text-sm text-gray-500">Estado</p>
@@ -107,7 +107,7 @@ export function JobCourse({ activity }: JobCourseProps) {
             endpoint="assignmentUploader"
             appearance={{
               button:
-                'w-full bg-violet-600 hover:bg-violet-700 text-white rounded-md',
+                'w-full bg-green-700 hover:bg-green-600 text-white rounded-md',
               allowedContent: 'text-gray-500 text-sm',
             }}
             onUploadBegin={() => {
@@ -151,15 +151,13 @@ export function JobCourse({ activity }: JobCourseProps) {
             }}
           />
         ) : (
-          <div className="w-full rounded-md bg-violet-400 p-3 text-sm text-black text-center font-medium">
+          <div className="w-full rounded-md bg-green-800 p-3 text-sm text-black text-center font-medium">
             ✅ Actividad ya entregada
           </div>
         )}
 
         {isUploading && (
-          <div className="mt-4 text-sm text-violet-600">
-            Subiendo archivo...
-          </div>
+          <div className="mt-4 text-sm text-green-600">Subiendo archivo...</div>
         )}
 
         {isSubmitted && (

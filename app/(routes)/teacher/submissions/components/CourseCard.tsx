@@ -11,7 +11,7 @@ export function CourseCard({ course }: CourseCardProps) {
   return (
     <div className="border rounded-xl shadow-sm bg-white p-6">
       <div className="flex items-center gap-3 mb-4">
-        <BookOpen className="text-green-900" />
+        <BookOpen className="text-green-700" />
 
         <h2 className="text-xl font-semibold">{course.title}</h2>
       </div>

@@ -22,7 +22,7 @@ export function SubmissionRow({ submission }: SubmissionRowProps) {
           href={submission.fileUrl ?? '#'}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-green-900 hover:underline"
+          className="text-green-700 hover:underline"
         >
           {submission.fileName}
         </a>

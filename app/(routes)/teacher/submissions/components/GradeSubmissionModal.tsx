@@ -77,7 +77,7 @@ export function GradeSubmissionModal({
               href={submission.fileUrl ?? '#'}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-green-900 underline"
+              className="text-green-700 underline"
             >
               {submission.fileName}
             </a>
