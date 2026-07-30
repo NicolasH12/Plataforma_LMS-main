@@ -41,25 +41,25 @@ function UserRowForm({ user }: { user: User }) {
         type="text"
         name="name"
         defaultValue={user.name}
-        className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+        className="w-full rounded-2xl border border-border bg-card px-3 py-2 text-sm text-foreground"
         placeholder="Nombre"
       />
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
         <select
           name="role"
           defaultValue={user.role}
-          className="w-full min-w-35 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+          className="w-full min-w-35 rounded-2xl border border-border bg-card px-3 py-2 text-sm text-foreground"
         >
           <option value="ESTUDIANTE">Estudiante</option>
           <option value="PROFESOR">Profesor</option>
           <option value="ADMIN">Administrador</option>
         </select>
-        <label className="flex items-center gap-2 rounded-full border border-slate-200 px-3 py-2">
+        <label className="flex items-center gap-2 rounded-full border border-border px-3 py-2">
           <input
             type="checkbox"
             name="isActive"
             defaultChecked={user.isActive}
-            className="h-4 w-4 rounded border-slate-300"
+            className="h-4 w-4 rounded border-border"
           />
           <span>{user.isActive ? 'Activo' : 'Inactivo'}</span>
         </label>

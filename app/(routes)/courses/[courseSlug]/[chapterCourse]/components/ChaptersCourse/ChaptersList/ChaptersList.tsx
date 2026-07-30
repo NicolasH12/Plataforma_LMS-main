@@ -21,7 +21,7 @@ export function ChaptersList(props: ChaptersListProps) {
           <Link
             href={`/courses/${courseSlug}/${chapter.id}`}
             key={chapter.id}
-            className={`flex items-center justify-between border-gray-200 rounded-md transition-all duration-300 ${isCurrent ? 'bg-violet-400 text-white' : 'hover:bg-violet-200 hover:shadow-lg'}`}
+            className={`flex items-center justify-between border-border rounded-md transition-all duration-300 ${isCurrent ? 'bg-green-700 text-white' : 'hover:bg-green-100 hover:shadow-lg'}`}
           >
             <div className="flex items-center gap-2 shadow-md w-full justify-between rounded-md p-2">
               <span>{chapter.title}</span>

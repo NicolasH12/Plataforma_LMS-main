@@ -33,8 +33,8 @@ export default async function AdminPage() {
   return (
     <div>
       <div>
-        <div className="my-4 mx-6 border rounded-lg bg-white p-6 flex justify-between gap-4 ">
-          <h1 className="text-2xl font-semibold text-slate-900">
+        <div className="my-4 mx-6 border rounded-lg bg-card p-6 flex justify-between gap-4 ">
+          <h1 className="text-2xl font-semibold text-foreground">
             Panel de administración
           </h1>
           <ShieldUser width={40} height={40} />
