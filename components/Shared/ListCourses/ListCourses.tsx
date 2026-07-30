@@ -27,9 +27,9 @@ export function ListCourses(props: ListCoursesProps) {
                   <Link
                     key={id}
                     href={`/courses/${slug}`}
-                    className="border rounded-lg relative transition-shadow hover:shadow-lg shadow-violet-300"
+                    className="border rounded-lg relative transition-shadow hover:shadow-lg hover:shadow-green-200"
                   >
-                    <span className="absolute top-2 right-2 z-10 px-2 py-1 bg-white text-violet-500 font-medium rounded-full text-xs shadow-md">
+                    <span className="absolute top-2 right-2 z-10 px-2 py-1 bg-white text-green-700 font-medium rounded-full text-xs shadow-md">
                       {category}
                     </span>
 
@@ -43,7 +43,7 @@ export function ListCourses(props: ListCoursesProps) {
                       />
                     </div>
                     <div className="p-2">
-                      <h3 className="tex-lg font-semibold text-gray-800 truncate">
+                      <h3 className="tex-lg font-semibold text-foreground truncate">
                         {title}
                       </h3>
                       <div className="flex items-center gap-2 justify-between mt-2">
@@ -67,7 +67,7 @@ export function ListCourses(props: ListCoursesProps) {
               )}
             </div>
           ) : (
-            <p className="text-gray-500 text-center mt-4">
+            <p className="text-muted-foreground text-center mt-4">
               No hay cursos disponibles en este momento
             </p>
           )}
