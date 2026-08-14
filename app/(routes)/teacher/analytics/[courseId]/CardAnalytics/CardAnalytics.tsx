@@ -18,7 +18,7 @@ export function CardAnalytics({
   content: string;
 }) {
   return (
-    <Card className="w-full md:w-1/4 text-center">
+    <Card className="w-full text-center">
       <CardHeader>
         <CardTitle className="text-3xl font-semibold">{title}</CardTitle>
       </CardHeader>
