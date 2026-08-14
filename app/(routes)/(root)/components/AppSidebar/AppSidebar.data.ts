@@ -1,4 +1,12 @@
-import { BookOpen, ChartArea, GraduationCap, Home, ListChecks, Shield } from 'lucide-react';
+import {
+  BookOpen,
+  ChartArea,
+  GraduationCap,
+  Home,
+  ListChecks,
+  NotepadText,
+  Shield,
+} from 'lucide-react';
 
 export const routes = [
   {
@@ -11,6 +19,11 @@ export const routes = [
     href: '/my-courses',
     icon: BookOpen,
   },
+  {
+    label: 'Mis notas',
+    href: '/notas',
+    icon: NotepadText,
+  },
 ];
 
 export const routesTeacher = [
@@ -22,7 +35,7 @@ export const routesTeacher = [
   {
     label: 'Entregas',
     href: '/teacher/submissions',
-    icon:  ListChecks ,
+    icon: ListChecks,
   },
   {
     label: 'Analíticas',
