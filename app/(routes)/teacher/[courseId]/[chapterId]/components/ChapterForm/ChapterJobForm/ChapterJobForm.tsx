@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -16,24 +16,38 @@ import { ChapterJobFormProps } from './ChapterJobForm.types';
 export function ChapterJobForm({ activity, courseId }: ChapterJobFormProps) {
   const router = useRouter();
 
-  const [hasTask, setHasTask] = useState(false);
+  const [hasTask, setHasTask] = useState(!!activity?.hasTask);
 
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [dueDate, setDueDate] = useState('');
-  const [maxScore, setMaxScore] = useState('');
+  const [title, setTitle] = useState(activity?.title ?? '');
+  const [taskInstructions, setTaskInstructions] = useState(
+    activity?.taskInstructions ?? '',
+  );
+  const [dueDate, setDueDate] = useState(
+    activity?.dueDate ? new Date(activity.dueDate).toISOString().slice(0, 10) : '',
+  );
+  const [maxScore, setMaxScore] = useState(activity?.maxScore?.toString() ?? '');
 
   const [errors, setErrors] = useState({
     title: '',
-    description: '',
+    taskInstructions: '',
     dueDate: '',
     maxScore: '',
   });
 
+  useEffect(() => {
+    setHasTask(!!activity?.hasTask);
+    setTitle(activity?.title ?? '');
+    setTaskInstructions(activity?.taskInstructions ?? '');
+    setDueDate(
+      activity?.dueDate ? new Date(activity.dueDate).toISOString().slice(0, 10) : '',
+    );
+    setMaxScore(activity?.maxScore?.toString() ?? '');
+  }, [activity]);
+
   const validate = () => {
     const newErrors = {
       title: '',
-      description: '',
+      taskInstructions: '',
       dueDate: '',
       maxScore: '',
     };
@@ -49,12 +63,12 @@ export function ChapterJobForm({ activity, courseId }: ChapterJobFormProps) {
       isValid = false;
     }
 
-    // Validar descripción
-    if (!description.trim()) {
-      newErrors.description = 'La descripción es obligatoria';
+    // Validar descripción de la tarea
+    if (!taskInstructions.trim()) {
+      newErrors.taskInstructions = 'La descripción es obligatoria';
       isValid = false;
-    } else if (description.trim().length < 20) {
-      newErrors.description =
+    } else if (taskInstructions.trim().length < 20) {
+      newErrors.taskInstructions =
         'La descripción debe tener al menos 20 caracteres';
       isValid = false;
     }
@@ -96,7 +110,7 @@ export function ChapterJobForm({ activity, courseId }: ChapterJobFormProps) {
     console.log('Guardando actividad...');
     console.log({
       title,
-      description,
+      taskInstructions,
       hasTask,
       dueDate,
       maxScore,
@@ -104,7 +118,7 @@ export function ChapterJobForm({ activity, courseId }: ChapterJobFormProps) {
     try {
       await axios.patch(`/api/course/${courseId}/chapter/${activity.id}`, {
         title,
-        description,
+        taskInstructions,
         hasTask,
         dueDate,
         maxScore: Number(maxScore),
@@ -154,16 +168,18 @@ export function ChapterJobForm({ activity, courseId }: ChapterJobFormProps) {
           </div>
 
           <div>
-            <Label>Descripción</Label>
+            <Label>Descripción de la tarea</Label>
 
             <Textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              value={taskInstructions}
+              onChange={(e) => setTaskInstructions(e.target.value)}
               placeholder="Describe la actividad..."
             />
 
-            {errors.description && (
-              <p className="text-red-500 text-sm mt-1">{errors.description}</p>
+            {errors.taskInstructions && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.taskInstructions}
+              </p>
             )}
           </div>
 

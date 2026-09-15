@@ -29,27 +29,31 @@ export default async function CharpterCoursePage({
   const isPurchasedCourse = await getIsPurchasedCourse(infoCourse.id, user.id);
 
   const currentActivity = infoCourse.activities.find(
-  (activity) => activity.id === chapterCourse,
-);
-const VideoUrl = currentActivity?.videoUrl;
+    (activity) => activity.id === chapterCourse,
+  );
+  const VideoUrl = currentActivity?.videoUrl;
   return (
-    <div className="p-6">
-      <div className="grid grid-cols-1 md:grid-cols-[65%_1fr] gap-4">
-        <InfoCourse
-          infocourse={infoCourse}
-          chapterCourseId={chapterCourse}
-          userProgress={userProgress}
-          purchasedCourse={isPurchasedCourse}
-          videoUrl={VideoUrl}
-          activity={currentActivity}
-          userId={user.id}
-        />
-        <ChaptersCourse
-          activities={infoCourse.activities}
-          courseSlug={courseSlug}
-          chapterCourse={chapterCourse}
-          userProgress={userProgress}
-        />
+    <div className="p-6 overflow-x-hidden">
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,65%)_minmax(0,1fr)] gap-4 min-w-0">
+        <div className="min-w-0">
+          <InfoCourse
+            infocourse={infoCourse}
+            chapterCourseId={chapterCourse}
+            userProgress={userProgress}
+            purchasedCourse={isPurchasedCourse}
+            videoUrl={VideoUrl}
+            activity={currentActivity}
+            userId={user.id}
+          />
+        </div>
+        <div className="min-w-0">
+          <ChaptersCourse
+            activities={infoCourse.activities}
+            courseSlug={courseSlug}
+            chapterCourse={chapterCourse}
+            userProgress={userProgress}
+          />
+        </div>
       </div>
     </div>
   );
