@@ -6,9 +6,11 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
+import { useAnalytics } from '@/components/AnalyticsProvider';
 
 export function ProgressCourse(props: ProgressCourseProps) {
   const { userProgress, chapterCourseId, infoCourse } = props;
+  const { trackActivityCompleted } = useAnalytics();
 
   const { id, slug, activities } = infoCourse;
 
@@ -44,7 +46,14 @@ export function ProgressCourse(props: ProgressCourseProps) {
         `/api/course/${id}/chapter/${chapterCourseId}/progress`,
         JSON.stringify({ isCompleted }),
       );
-      toast(isCompleted ? 'Actividad completada' : 'Actividad no completada');
+
+      if (isCompleted) {
+        trackActivityCompleted(chapterCourseId);
+        toast('Actividad completada');
+      } else {
+        toast('Actividad no completada');
+      }
+
       if (isCompleted) {
         const currentIndex = activities.findIndex(
           (chapter) => chapter.id === chapterCourseId,
@@ -69,7 +78,7 @@ export function ProgressCourse(props: ProgressCourseProps) {
           {' '}
           Progreso del curso | {progressPercentage}%
         </span>
-        <Progress value={progressPercentage} className="*:bg-violet-300" />
+        <Progress value={progressPercentage} className="*:bg-green-700" />
       </div>
 
       <div className=" my-4 w-full">

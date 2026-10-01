@@ -71,7 +71,7 @@ export function DataTable<TData, TValue>({
 
   return (
     <div>
-      <div className="flex items-center justify-between py-4 px-4 border rounded-lg bg-white p-6">
+      <div className="flex items-center justify-between py-4 px-4 border rounded-lg bg-card p-6 ">
         <Input
           placeholder="Buscar por nombre..."
           value={(table.getColumn('name')?.getFilterValue() as string) ?? ''}

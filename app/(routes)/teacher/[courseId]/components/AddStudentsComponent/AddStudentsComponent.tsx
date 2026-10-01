@@ -32,7 +32,9 @@ interface AddStudentsComponentProps {
 }
 
 export function AddStudentsComponent({ courseId }: AddStudentsComponentProps) {
-  const [enrolledStudents, setEnrolledStudents] = useState<StudentEnrollment[]>([]);
+  const [enrolledStudents, setEnrolledStudents] = useState<StudentEnrollment[]>(
+    [],
+  );
   const [availableStudents, setAvailableStudents] = useState<Student[]>([]);
   const [selectedStudentId, setSelectedStudentId] = useState<string>('');
   const [loading, setLoading] = useState(true);
@@ -112,7 +114,7 @@ export function AddStudentsComponent({ courseId }: AddStudentsComponentProps) {
           <select
             value={selectedStudentId}
             onChange={(e) => setSelectedStudentId(e.target.value)}
-            className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-violet-500"
+            className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
           >
             <option value="">Selecciona un estudiante...</option>
             {availableStudents.map((student) => (
@@ -131,7 +133,9 @@ export function AddStudentsComponent({ courseId }: AddStudentsComponentProps) {
           </Button>
         </div>
         {availableStudents.length === 0 && (
-          <p className="text-sm text-gray-500 mt-2">No hay estudiantes disponibles</p>
+          <p className="text-sm text-gray-500 mt-2">
+            No hay estudiantes disponibles
+          </p>
         )}
       </div>
 
@@ -141,7 +145,9 @@ export function AddStudentsComponent({ courseId }: AddStudentsComponentProps) {
           Estudiantes Inscritos ({enrolledStudents.length})
         </h3>
         {enrolledStudents.length === 0 ? (
-          <p className="text-gray-500">No hay estudiantes inscritos en este curso</p>
+          <p className="text-gray-500">
+            No hay estudiantes inscritos en este curso
+          </p>
         ) : (
           <div className="space-y-2">
             {enrolledStudents.map((enrollment) => (
@@ -151,9 +157,12 @@ export function AddStudentsComponent({ courseId }: AddStudentsComponentProps) {
               >
                 <div>
                   <p className="font-medium">{enrollment.user.name}</p>
-                  <p className="text-sm text-gray-500">{enrollment.user.email}</p>
+                  <p className="text-sm text-gray-500">
+                    {enrollment.user.email}
+                  </p>
                   <p className="text-xs text-gray-400">
-                    Inscrito: {new Date(enrollment.enrolledAt).toLocaleDateString()}
+                    Inscrito:{' '}
+                    {new Date(enrollment.enrolledAt).toLocaleDateString()}
                   </p>
                 </div>
                 <Button

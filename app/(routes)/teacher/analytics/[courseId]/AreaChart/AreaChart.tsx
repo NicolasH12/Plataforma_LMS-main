@@ -14,7 +14,6 @@ import {
 import {
   ChartContainer,
   ChartTooltip,
-  ChartTooltipContent,
   type ChartConfig,
 } from '@/components/ui/chart';
 
@@ -44,6 +43,23 @@ function formatSeconds(seconds: number) {
   }
 
   return `${minutes}m`;
+}
+
+function CustomTooltip(props: any) {
+  const { active, payload } = props;
+
+  if (active && payload && payload.length) {
+    const value = payload[0].value;
+    return (
+      <div className="rounded-lg border border-border bg-background p-2 shadow-md">
+        <p className="text-sm font-medium text-foreground">
+          Tiempo de estudio: {formatSeconds(value)}
+        </p>
+      </div>
+    );
+  }
+
+  return null;
 }
 
 export function StudyTimeAreaChart({
@@ -76,10 +92,7 @@ export function StudyTimeAreaChart({
               tickMargin={8}
               tickFormatter={(value) => formatSeconds(Number(value))}
             />
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent hideLabel />}
-            />
+            <ChartTooltip cursor={false} content={<CustomTooltip />} />
             <Area
               dataKey="totalTimeSecond"
               type="monotone"

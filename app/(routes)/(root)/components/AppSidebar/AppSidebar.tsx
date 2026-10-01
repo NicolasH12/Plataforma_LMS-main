@@ -29,11 +29,11 @@ export function AppSidebar({ userRole }: AppSidebarProps) {
     <Sidebar collapsible="icon">
       <SidebarContent className="bg-white">
         <SidebarHeader>
-          <Link href="/" className="flex flex-row items-center">
-            <Image src="/logo.png" alt="Academia Logo" width={35} height={35} />
+          <Link href="/" className="flex flex-row items-center gap-0.5">
+            <Image src="/Logo.png" alt="Academia Logo" width={35} height={35} />
             {state === 'expanded' && (
               <span className="text-xl font-semibold text-gray-900 tracking-wide">
-                Academia
+                UCundinamarca
               </span>
             )}
           </Link>
@@ -45,7 +45,7 @@ export function AppSidebar({ userRole }: AppSidebarProps) {
               <SidebarMenuItem key={item.label}>
                 <SidebarMenuButton asChild>
                   <a href={item.href}>
-                    <div className="rounded-lg bg-violet-400 p-1 text-white">
+                    <div className="rounded-lg bg-green-700 p-1 text-white">
                       <item.icon className="h-4 w-4" />
                     </div>
                     {state === 'expanded' && <span>{item.label}</span>}
@@ -61,7 +61,7 @@ export function AppSidebar({ userRole }: AppSidebarProps) {
                 <SidebarMenuItem key={item.label}>
                   <SidebarMenuButton asChild>
                     <a href={item.href}>
-                      <div className="rounded-lg bg-violet-400 p-1 text-white">
+                      <div className="rounded-lg bg-green-700 p-1 text-white">
                         <item.icon className="h-4 w-4" />
                       </div>
                       {state === 'expanded' && <span>{item.label}</span>}
@@ -78,7 +78,7 @@ export function AppSidebar({ userRole }: AppSidebarProps) {
                 <SidebarMenuItem key={item.label}>
                   <SidebarMenuButton asChild>
                     <a href={item.href}>
-                      <div className="rounded-lg bg-violet-400 p-1 text-white">
+                      <div className="rounded-lg bg-green-700 p-1 text-white">
                         <item.icon className="h-4 w-4" />
                       </div>
                       {state === 'expanded' && <span>{item.label}</span>}

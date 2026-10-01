@@ -39,9 +39,7 @@ export function HeroBlockCourse(props: HeroBlockCourseProps) {
       toast.success('Inscripción exitosa');
 
       if (!firstActivity) {
-        toast.info(
-          'El profesor aún no ha publicado ningún capítulo.'
-        );
+        toast.info('El profesor aún no ha publicado ningún capítulo.');
         return;
       }
 
@@ -56,9 +54,7 @@ export function HeroBlockCourse(props: HeroBlockCourseProps) {
 
   const redirectToCourse = () => {
     if (!firstActivity) {
-      toast.info(
-        'Este curso todavía no tiene capítulos publicados.'
-      );
+      toast.info('Este curso todavía no tiene capítulos publicados.');
       return;
     }
 
@@ -66,34 +62,25 @@ export function HeroBlockCourse(props: HeroBlockCourseProps) {
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-      <div>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 min-w-0">
+      <div className="min-w-0">
+        <h2 className="text-3xl font-semibold">{title}</h2>
 
-        <h2 className="text-3xl font-semibold">
-          {title}
-        </h2>
-
-        <p className="text-balance mt-2">
+        <p className="mt-2 max-w-full overflow-wrap-anywhere break-words whitespace-pre-wrap text-balance">
           {description}
         </p>
 
-        <div className="flex flex-col gap-3 mt-5 text-gray-600">
-          <IconBadge
-            icon={Timer}
-            text="7h"
-          />
+        <div className="flex flex-col gap-3 mt-5 text-gray-600 min-w-0">
+          <IconBadge icon={Timer} text="7h" />
 
           <IconBadge
             icon={Calendar}
             text={`Última actualización: ${new Date(
-              updatedAt
+              updatedAt,
             ).toLocaleDateString('es-ES')}`}
           />
 
-          <IconBadge
-            icon={ChartNoAxesColumn}
-            text={level || ''}
-          />
+          <IconBadge icon={ChartNoAxesColumn} text={level || ''} />
         </div>
 
         {activities.length === 0 && (
@@ -105,7 +92,7 @@ export function HeroBlockCourse(props: HeroBlockCourseProps) {
         {purcharseCourse ? (
           <Button
             onClick={redirectToCourse}
-            className="mt-6 hover:bg-violet-400 text-white font-semibold"
+            className="mt-6 hover:bg-green-800 text-white font-semibold"
             disabled={isLoading || !firstActivity}
           >
             Ver curso
@@ -119,7 +106,6 @@ export function HeroBlockCourse(props: HeroBlockCourseProps) {
             Inscribirse ahora
           </Button>
         )}
-
       </div>
 
       <Image

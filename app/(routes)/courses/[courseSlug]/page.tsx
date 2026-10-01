@@ -26,8 +26,8 @@ export default async function CoursePage({
 
   const purchaseCourse = await getPurchaseCourseById(user.id, id);
   return (
-    <div className="max-w-6xl mx-auto">
-      <div className="my-4 mx-6 border rounded-lg bg-white p-6">
+    <div className="max-w-6xl mx-auto overflow-x-hidden min-w-0">
+      <div className="my-4 mx-6 border rounded-lg bg-white p-6 min-w-0">
         <BreadCrumbCourse title={title} />
         <HeroBlockCourse course={infoCourse} purcharseCourse={purchaseCourse} />
       </div>

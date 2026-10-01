@@ -10,18 +10,20 @@ export function ExploreCourses() {
         <div className="grid grid-cols-1 md:grid-cols-[60%_40%] gap-4">
           <div className="p-6 flex flex-col gap-3">
             <h1 className=" text-4xl font-semibold">
-              Bienvenido a tu plataforma 👋
+              Bienvenido a tu plataforma LMS👋
             </h1>
             <p className="text-balance max-w-2xl">
-              Descubre el contenido de tus cursos y accede a los recursos que
-              necesitas para aprender de manera efectiva. Explora las lecciones,
-              actividades y materiales disponibles para mejorar tu experiencia
-              educativa.
+              Este Sistema de Gestión del Aprendizaje (LMS) es un proyecto del
+              Semillero de Investigación de la Universidad de Cundinamarca
+              <span className="text-green-700 font-semibold"> InfoSoft</span>.
+              Proporciona un entorno virtual para gestionar cursos y
+              actividades, e incorpora analítica de aprendizaje y predicción del
+              rendimiento académico para fortalecer el proceso educativo.
             </p>
           </div>
-          <div className="flex items-end">
+          <div className="flex items-center">
             <Image
-              src="/explore.png"
+              src="/images.png"
               alt="explora tus cursos"
               width={300}
               height={200}

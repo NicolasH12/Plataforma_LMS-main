@@ -48,11 +48,11 @@ export function ProgressCourse(props: ProgressCourseProps) {
     <div className="mt-4">
       {totalActivities > 0 && progressCourse > 0 ? (
         <div>
-          <Progress value={progressCourse} className="*:bg-violet-300" />
+          <Progress value={progressCourse} className="*:bg-green-700" />
           <p className="text-xs mt-1">{progressCourse}% completado</p>
         </div>
       ) : (
-        <h4 className="text-xs mt-1 text-gray-500">Sin iniciar</h4>
+        <h4 className="text-xs mt-1 text-muted-foreground">Sin iniciar</h4>
       )}
     </div>
   );
