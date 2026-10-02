@@ -5,6 +5,7 @@ import { VideoCourse } from './VideoCourse';
 import { ProgressCourse } from './ProgressCourse';
 import { JobCourse } from './jobCourse';
 import { QuizCourse } from './QuizCourse';
+import { PdfViewer } from './PdfViewer';
 
 export default function InfoCourse(props: InfoCourseProps) {
   const {
@@ -116,7 +117,13 @@ export default function InfoCourse(props: InfoCourseProps) {
               'No hay descripción disponible para esta actividad.',
           }}
         />
-      </div>
+        {activity?.attachments &&
+      activity.attachments.length > 0 && (
+        <PdfViewer
+          attachments={activity.attachments}
+        />
+      )}
+        </div>
 
       {/* Actividades del estudiante */}
 

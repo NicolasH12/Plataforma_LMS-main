@@ -31,6 +31,10 @@ export default async function CharpterCoursePage({
   const currentActivity = infoCourse.activities.find(
     (activity) => activity.id === chapterCourse,
   );
+  console.log(
+  'PDFS DE LA ACTIVIDAD:',
+  currentActivity?.attachments,
+);
   const VideoUrl = currentActivity?.videoUrl;
   return (
     <div className="p-6 overflow-x-hidden">

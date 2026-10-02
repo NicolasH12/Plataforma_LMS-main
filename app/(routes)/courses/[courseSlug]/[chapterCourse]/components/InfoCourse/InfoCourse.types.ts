@@ -1,4 +1,9 @@
-import { Activity, Course, UserProgress } from '@/app/generated/prisma/client';
+import {
+  Activity,
+  Attachment,
+  Course,
+  UserProgress,
+} from '@/app/generated/prisma/client';
 
 export type InfoCourseProps = {
   infocourse: Course & {
@@ -13,7 +18,11 @@ export type InfoCourseProps = {
 
   videoUrl: string | null | undefined;
 
-  activity: Activity | undefined;
+  activity:
+    | (Activity & {
+        attachments: Attachment[];
+      })
+    | undefined;
 
   userId: string;
 };

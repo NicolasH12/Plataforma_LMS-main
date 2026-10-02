@@ -148,10 +148,12 @@ export function ChapterForm(props: ChapterFormProps) {
       />
 
       {/* ✅ Formulario de PDF configurado con props */}
-      <ChapterPdfForm
+     <ChapterPdfForm
         courseId={courseId}
         chapterId={chapter.id}
-        initialAttachments={chapter.attachments || []}
+        initialAttachments={
+          chapter.attachments || []
+        }
       />
 
       {/* Formulario según tipo de actividad */}

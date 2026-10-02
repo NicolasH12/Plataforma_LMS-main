@@ -24,7 +24,7 @@ import { useRouter } from 'next/navigation';
 import { formSchema } from './FormChapterName.form';
 
 const chapterFormSchema = formSchema.extend({
-  type: z.enum(['VIDEO', 'TAREA', 'QUIZ','FORO']),
+  type: z.enum(['VIDEO', 'TAREA', 'QUIZ',]),
 });
 
 export function FormChapterName(props: FormChapterNameProps) {
@@ -109,7 +109,6 @@ export function FormChapterName(props: FormChapterNameProps) {
                 <option value="VIDEO">Video</option>
                 <option value="TAREA">Tarea</option>
                 <option value="QUIZ">Quiz</option>
-                <option value="FORO">Foro</option>
               </select>
 
               <FieldDescription>

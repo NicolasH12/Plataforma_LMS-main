@@ -1,22 +1,39 @@
 import prisma from '@/lib/prisma';
-import { Activity, Course } from '@/app/generated/prisma';
+import {
+  Activity,
+  Attachment,
+  Course,
+} from '@/app/generated/prisma';
 
 export const getCourseBySlug = async (
   slug: string,
-): Promise<(Course & { activities: Activity[] }) | null> => {
+): Promise<
+  | (Course & {
+      activities: (Activity & {
+        attachments: Attachment[];
+      })[];
+    })
+  | null
+> => {
   try {
     const course = await prisma.course.findUnique({
       where: {
-        slug: slug,
+        slug,
         isPublished: true,
       },
+
       include: {
         activities: {
           where: {
             isPublished: true,
           },
+
           orderBy: {
             position: 'asc',
+          },
+
+          include: {
+            attachments: true,
           },
         },
       },
@@ -25,6 +42,7 @@ export const getCourseBySlug = async (
     return course;
   } catch (error) {
     console.log('[GET_COURSE_BY_SLUG]', error);
+
     return null;
   }
 };
