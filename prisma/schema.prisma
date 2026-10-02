@@ -1,0 +1,492 @@
+// ============================================================
+// PRISMA SCHEMA — LMS tipo Moodle
+// Roles: admin, profesor, estudiante
+// Analítica: notas por corte, acceso últimos 30 días,
+//            tiempo, frecuencia e interacciones personales
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum Role {
+  ADMIN
+  PROFESOR
+  ESTUDIANTE
+}
+
+enum EnrollmentStatus {
+  ACTIVO
+  INACTIVO
+  COMPLETADO
+  SUSPENDIDO
+}
+
+enum ActivityType {
+  VIDEO
+  QUIZ
+  TAREA
+  FORO
+  RECURSO
+  EXAMEN
+  ENCUESTA
+}
+
+enum SubmissionStatus {
+  PENDIENTE
+  ENVIADO
+  CALIFICADO
+  RECHAZADO
+}
+
+enum GradeType {
+  CORTE_1
+  CORTE_2
+  CORTE_3
+  EXAMEN_FINAL
+  HABILITACION
+}
+
+// ============================================================
+// USUARIOS Y ROLES
+// ============================================================
+
+model User {
+  id        String  @id @default(uuid())
+  clerkId   String  @unique // ID externo (Clerk / Auth0 / etc.)
+  email     String  @unique
+  name      String
+  avatarUrl String?
+  role      Role    @default(ESTUDIANTE)
+  isActive  Boolean @default(true)
+
+  // Relaciones
+  taughtCourses Course[]           @relation("CourseTeacher")
+  enrollments   Enrollment[]
+  submissions   Submission[]
+  forumPosts    ForumPost[]
+  forumReplies  ForumReply[]
+  accessLogs    AccessLog[]
+  activityStats UserActivityStat[]
+  grades        Grade[]
+  quizAttempts QuizAttempt[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ============================================================
+// CURSOS
+// ============================================================
+
+model Course {
+  id        String @id @default(uuid())
+  teacherId String // FK → User
+  teacher   User   @relation("CourseTeacher", fields: [teacherId], references: [id])
+
+  title       String  @db.Text
+  slug        String  @unique @db.Text
+  description String? @db.Text
+  imageUrl    String? @db.Text
+  isPublished Boolean @default(false)
+  level       String? @db.Text // principiante / intermedio / avanzado
+  category    String? @db.Text
+
+  // Estructura del curso
+  sections   Section[]
+  activities Activity[]
+  forums     Forum[]
+
+  // Gestión académica
+  enrollments  Enrollment[]
+  gradeWeights GradeWeight[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ============================================================
+// SECCIONES
+// ============================================================
+
+model Section {
+  id       String @id @default(uuid())
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  title       String  @db.Text
+  description String? @db.Text
+  position    Int
+  isPublished Boolean @default(false)
+  isVisible   Boolean @default(true) // control de visibilidad por fechas / condiciones
+
+  // Restricción de disponibilidad (opcional, JSON libre)
+  availableFrom DateTime?
+  availableTo   DateTime?
+
+  activities Activity[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([courseId])
+}
+
+// ============================================================
+// ACTIVIDADES (Videos, Tareas, Quizzes, Recursos, Foros, Exámenes)
+// ============================================================
+
+model Activity {
+  id        String   @id @default(uuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  sectionId String?
+  section   Section? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+
+  title       String       @db.Text
+  description String?      @db.Text
+  type        ActivityType
+  position    Int
+  isPublished Boolean      @default(false)
+
+  // Solo indica si además del contenido existe una entrega
+  hasTask          Boolean   @default(false)
+  taskInstructions String?   @db.Text
+  // Contenido específico según tipo
+  videoUrl         String?   @db.Text
+  resourceUrl      String?   @db.Text
+  maxScore         Float?
+  dueDate          DateTime?
+  timeLimit        Int?
+
+  progress    UserProgress[]
+  submissions Submission[]
+  grades      Grade[]
+  quizItems   QuizItem[]
+  accessLogs  AccessLog[]
+  quizAttempts QuizAttempt[]
+  attachments Attachment[]
+
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  allowLateSubmission Boolean  @default(false)
+  maxAttempts         Int      @default(1)
+  visibleSubmission   Boolean  @default(true)
+
+  @@index([courseId])
+  @@index([sectionId])
+}
+// ============================================================
+// SUBIDA DE DOCUMENTOS
+// ============================================================
+
+model Attachment {
+  id         String   @id @default(cuid())
+  name       String   // Nombre del archivo (ej. "Lectura_Unidad_1.pdf")
+  url        String   @db.Text // URL de UploadThing
+
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([activityId])
+}
+
+// ============================================================
+// PROGRESO DEL ESTUDIANTE POR ACTIVIDAD
+// ============================================================
+
+model UserProgress {
+  id         String   @id @default(uuid())
+  userId     String
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  isCompleted  Boolean   @default(false)
+  completedAt  DateTime?
+  timeSpentSec Int       @default(0) // segundos dedicados a esta actividad
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, activityId])
+  @@index([userId])
+}
+
+// ============================================================
+// INSCRIPCIONES (Enrollment)
+// ============================================================
+
+model Enrollment {
+  id       String @id @default(uuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  status      EnrollmentStatus @default(ACTIVO)
+  enrolledAt  DateTime         @default(now())
+  completedAt DateTime?
+
+  grades Grade[]
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
+}
+
+// ============================================================
+// CALIFICACIONES (NOTAS POR CORTE)
+// ============================================================
+
+model GradeWeight {
+  id       String @id @default(uuid())
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  gradeType GradeType
+  weight    Float // porcentaje: 0.30 = 30%
+  label     String? // ej: "Primer corte"
+
+  @@unique([courseId, gradeType])
+}
+
+model Grade {
+  id String @id @default(uuid())
+
+  enrollmentId String
+
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+
+  userId String
+
+  user User @relation(fields: [userId], references: [id])
+
+  activityId String?
+
+  activity Activity? @relation(fields: [activityId], references: [id])
+
+  gradeType GradeType
+
+  score Float
+
+  maxScore Float @default(100)
+
+  feedback String? @db.Text
+
+  gradedAt DateTime @default(now())
+
+  gradedBy String?
+
+  @@unique([enrollmentId, gradeType])
+  @@index([userId])
+  @@index([activityId])
+}
+
+// ============================================================
+// QUIZZES / PREGUNTAS
+// ============================================================
+
+model QuizItem {
+  id         String   @id @default(uuid())
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  question      String  @db.Text
+  options       Json? // arreglo de opciones para selección múltiple
+  correctAnswer String? @db.Text
+  points        Float   @default(1.0)
+  position      Int
+
+  @@index([activityId])
+}
+model QuizAttempt {
+  id         String   @id @default(uuid())
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  studentId  String
+  student    User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  answers         Json     // { [quizItemId]: "opción seleccionada" }
+  score           Float    // porcentaje 0-100
+  correctCount    Int
+  totalQuestions  Int
+  totalPoints     Float    // suma de points de las correctas
+  maxPoints       Float    // suma total de points del quiz
+  startedAt       DateTime
+  submittedAt     DateTime @default(now())
+  durationSeconds Int      // tiempo que tardó el estudiante
+
+  @@unique([activityId, studentId]) // un intento por estudiante por quiz
+  @@index([studentId])
+  @@index([activityId])
+}
+
+// ============================================================
+// ENTREGAS / SUBMISSIONS (Tareas y Exámenes)
+// ============================================================
+
+model Submission {
+  id String @id @default(uuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  activityId String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  status SubmissionStatus @default(PENDIENTE)
+
+  // Texto opcional que escriba el estudiante
+  content String? @db.Text
+
+  // Archivo entregado
+  fileUrl String? @db.Text
+
+  // Nombre del archivo
+  fileName String?
+
+  // Peso del archivo
+  fileSize Int?
+
+  // Tipo MIME
+  fileType String?
+
+  score Float?
+
+  feedback String? @db.Text
+
+  submittedAt DateTime @default(now())
+
+  gradedAt DateTime?
+
+  gradedBy String?
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, activityId])
+  @@index([userId])
+  @@index([activityId])
+  @@index([status])
+}
+
+// ============================================================
+// FOROS
+// ============================================================
+
+model Forum {
+  id       String @id @default(uuid())
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  title       String  @db.Text
+  description String? @db.Text
+  isPublished Boolean @default(false)
+
+  posts ForumPost[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([courseId])
+}
+
+model ForumPost {
+  id       String @id @default(uuid())
+  forumId  String
+  forum    Forum  @relation(fields: [forumId], references: [id], onDelete: Cascade)
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id])
+
+  title   String       @db.Text
+  content String       @db.Text
+  replies ForumReply[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([forumId])
+}
+
+model ForumReply {
+  id       String    @id @default(uuid())
+  postId   String
+  post     ForumPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId String
+  author   User      @relation(fields: [authorId], references: [id])
+
+  content String @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([postId])
+}
+
+// ============================================================
+// ANALÍTICA — LOGS DE ACCESO (últimos 30 días)
+// ============================================================
+
+model AccessLog {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // qué accedió
+  activityId String?
+  activity   Activity? @relation(fields: [activityId], references: [id], onDelete: SetNull)
+  courseId   String? // acceso al curso en general
+
+  accessedAt DateTime @default(now())
+  sessionId  String? // para agrupar sesiones
+
+  @@index([userId])
+  @@index([accessedAt])
+  @@index([userId, accessedAt]) // consultas de "últimos 30 días"
+}
+
+// ============================================================
+// ANALÍTICA — ESTADÍSTICA PERSONAL AGREGADA
+// (tiempo, frecuencia, interacciones por usuario/curso/semana)
+// ============================================================
+
+model UserActivityStat {
+  id       String  @id @default(uuid())
+  userId   String
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId String? // null = estadística global del usuario
+
+  // Ventana de tiempo (se agrega por semana o por mes)
+  periodStart DateTime
+  periodEnd   DateTime
+
+  // Métricas
+  totalTimeSecond  Int       @default(0) // tiempo total en segundos
+  sessionCount     Int       @default(0) // número de sesiones
+  activityCount    Int       @default(0) // actividades visitadas
+  completedCount   Int       @default(0) // actividades completadas
+  forumPosts       Int       @default(0) // publicaciones en foros
+  submissionsCount Int       @default(0) // entregas realizadas
+  lastAccessAt     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, courseId, periodStart])
+  @@index([userId])
+  @@index([courseId])
+}
